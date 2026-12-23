@@ -86,7 +86,7 @@ export function GameShell({ slug, title, turnstileSiteKey, initialStats }: GameS
     };
 
     pool.prefetch();
-    void load().then((game) => {
+    load().then((game) => {
       if (cancelled) return;
       const stored = Number(readStorage(bestKey(slug)));
       if (Number.isSafeInteger(stored) && stored > 0) setBest(stored);
@@ -123,6 +123,9 @@ export function GameShell({ slug, title, turnstileSiteKey, initialStats }: GameS
       runnerRef.current = runner;
       setMuted(runner.sound.muted);
       setPhase(runner.phase);
+    }, () => {
+      // The game's code could not be downloaded (network error, new deployment).
+      if (!cancelled) setPhase("error");
     });
 
     return () => {
@@ -151,6 +154,11 @@ export function GameShell({ slug, title, turnstileSiteKey, initialStats }: GameS
         <canvas ref={canvasRef} className={styles.canvas} />
         <div className={styles.overlay} aria-live="polite">
           {phase === "loading" && <p className={styles.prompt}>{t.loading}</p>}
+          {phase === "error" && (
+            <p className={styles.error} role="alert">
+              {t.loadFailed}
+            </p>
+          )}
           {phase === "ready" && <p className={styles.prompt}>{t.pressToStart}</p>}
           {phase === "paused" && <p className={styles.prompt}>{t.paused}</p>}
           {phase === "over" && result && (

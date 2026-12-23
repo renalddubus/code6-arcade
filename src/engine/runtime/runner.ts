@@ -78,6 +78,7 @@ export class GameRunner<S> {
         if (performance.now() - this.overAt >= RESTART_DELAY_MS) void this.start();
         break;
       case "loading":
+      case "error":
         break;
     }
   };
@@ -114,6 +115,11 @@ export class GameRunner<S> {
     this.presses = [];
     this.pendingPress = false;
     this.playedMs = 0;
+    // The tab may have been hidden while the seed was loading: wait for the player.
+    if (document.visibilityState === "hidden") {
+      this.setPhase("paused");
+      return;
+    }
     this.resumedAt = performance.now();
     this.sound.play("start");
     this.setPhase("playing");

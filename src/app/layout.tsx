@@ -15,9 +15,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  // No pinch or double-tap zoom while playing: the whole page is a game controller.
-  maximumScale: 1,
-  userScalable: false,
+  // Pages stay zoomable; double-tap zoom is suppressed only on the game surface (touch-action).
   viewportFit: "cover",
   themeColor: "#0b0d17",
 };
