@@ -12,7 +12,7 @@ game of the week, and every past game stays playable.
 
 | Released   | Game                                        | One button…                                                   |
 | ---------- | ------------------------------------------- | ------------------------------------------------------------- |
-| 2026-12-28 | [**Flip**](https://arcade.code6.cloud/flip) | flips gravity. Run on the floor or the ceiling, thread gates. |
+| 2026-12-21 | [**Flip**](https://arcade.code6.cloud/flip) | flips gravity. Run on the floor or the ceiling, thread gates. |
 
 ## How it works
 
