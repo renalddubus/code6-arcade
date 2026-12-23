@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { getMessages } from "@/i18n";
+import { appVersion, versionLabel } from "@/lib/version";
 import styles from "@/app/page.module.css";
 
 const t = getMessages().site;
@@ -21,6 +22,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
         <a href={SOURCE_URL}>{t.source}</a>
         <Link href="/privacy">{t.privacy}</Link>
         <span>Apache-2.0</span>
+        <span data-testid="version">{versionLabel(appVersion())}</span>
       </footer>
     </main>
   );
