@@ -35,7 +35,27 @@ browser                                server
 ```
 
 The leaderboard has no names and no accounts: for each game, the best score in the world and the
-number of games played.
+number of games played. A game counts only once the server has replayed it.
+
+Before accepting a game, the server checks that:
+
+- the token is one it issued, for this game, not expired and **never used before** (it is burned
+  atomically, before the replay);
+- the presses are a strictly increasing list of ticks, none after the game ended;
+- the game **did not last less wall-clock time than its ticks** (no speed hacks);
+- a [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/) check passed;
+- the IP is under its rate limit. IPs are only kept in memory, hashed with a per-process secret,
+  and never stored.
+
+A bot that really plays remains possible: that risk is accepted for one-button mini-games.
+
+### API
+
+| Endpoint                         | Body                            | Returns                                       |
+| -------------------------------- | ------------------------------- | --------------------------------------------- |
+| `POST /api/games/:game/sessions` | none                            | `{ token, seed, expiresAt }`                  |
+| `POST /api/games/:game/runs`     | `{ token, presses, turnstile }` | `{ score, ticks, record, best, gamesPlayed }` |
+| `GET /api/games/:game/stats`     | none                            | `{ best, gamesPlayed }`                       |
 
 ## Make a game
 
@@ -61,10 +81,24 @@ Requires Node 24.
 
 ```sh
 npm ci
-npm run dev      # http://localhost:3000
-npm run check    # lint, format, types and unit tests
-npm run e2e      # end-to-end tests (Playwright)
+cp .env.example .env           # Turnstile test keys included
+npm run dev                    # http://localhost:3000
+npm run check                  # lint, format, types and unit tests
+npm run build && npm run e2e   # end-to-end tests (Playwright, Chromium)
 ```
+
+### Configuration
+
+| Variable               | Default            | Purpose                                                    |
+| ---------------------- | ------------------ | ---------------------------------------------------------- |
+| `DATA_DIR`             | `./data`           | Folder of the SQLite database (`arcade.sqlite`).           |
+| `TURNSTILE_SITE_KEY`   | none               | Public Turnstile key, sent to the browser at runtime.      |
+| `TURNSTILE_SECRET_KEY` | none               | Secret key. Missing in production: every score is refused. |
+| `CLIENT_IP_HEADER`     | `cf-connecting-ip` | Header with the client IP set by the reverse proxy.        |
+| `FEATURED_GAME`        | none               | Forces the game shown on `/` (a slug).                     |
+| `PUBLIC_URL`           | site URL           | Base URL for metadata.                                     |
+
+Migrations live in [`src/server/migrations.ts`](src/server/migrations.ts) and run at start-up.
 
 ## Tech
 

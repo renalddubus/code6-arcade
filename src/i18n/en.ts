@@ -27,6 +27,15 @@ export const en = {
     moreGames: "More games",
     thisWeek: "This week",
     releasedOn: "Released {date}",
+    worldBest: "World best",
+    gamesPlayed: "Games played",
+    yourBest: "Your best",
+    checking: "Checking your score…",
+    recorded: "Score recorded.",
+    worldRecord: "New world record!",
+    unranked: "Offline: this game is not ranked.",
+    rejected: "This score could not be recorded ({reason}).",
+    stats: "{best} best · {played} games",
   },
   notFound: {
     title: "Nothing here",
@@ -37,6 +46,9 @@ export const en = {
     body: [
       "No account, no name, no tracking cookie.",
       "Your best score and your sound setting are stored only on this device (localStorage).",
+      "When a game ends, the server replays it from your button presses and records the score anonymously, with no link to you.",
+      "Cloudflare Turnstile checks that a human is playing before a score is recorded. Cloudflare's privacy policy applies to that check.",
+      "Your IP address is used only in memory to limit abuse, in hashed form, and is never stored.",
     ],
   },
 } as const;

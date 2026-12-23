@@ -37,7 +37,11 @@ and `mcr.microsoft.com/playwright:v1.66.1-noble` for end-to-end tests.
 - `src/engine/runtime/` — browser only: fixed-step loop, one-button input, sound, canvas fit, runner.
 - `src/games/<slug>/` — one folder per game: `meta.ts`, `sim.ts`, `render.ts`, `client.ts`.
 - `src/games/registry.ts` and `client-registry.ts` — the list of games.
-- `src/app/` — pages; `src/components/` — React components; `src/i18n/` — UI messages.
+- `src/app/` — pages and API routes (`api/games/[game]/sessions|runs|stats`).
+- `src/server/` — server only: SQLite (`db.ts`, `migrations.ts`), replay and leaderboard
+  (`arcade.ts`), Turnstile, rate limiting, config.
+- `src/lib/` — browser clients for the API and Turnstile.
+- `src/components/` — React components; `src/i18n/` — UI messages.
 - `tests/` — Vitest tests and helpers (`determinism.ts`, `bot.ts`); `e2e/` — Playwright.
 
 ## Conventions
@@ -61,4 +65,9 @@ and `mcr.microsoft.com/playwright:v1.66.1-noble` for end-to-end tests.
 - Code, commits, PRs and docs in English. Branches `feat/…`, `fix/…`, `chore/…`; never commit on
   `main`; kannushi merges.
 - No secrets in the repository: configuration goes in `.env` (see `.env.example`), filled in by
-  kannushi.
+  kannushi. Tests use Cloudflare's official Turnstile test keys.
+- Database changes: append a migration to `src/server/migrations.ts`; never edit a released one.
+- No player data: no names, no stored IPs, no fingerprint. "Games played" counts runs validated by
+  the replay, not sessions.
+- End-to-end tests run against a production build (`npm run build && npm run e2e`); wait for the
+  "Press Space" prompt before pressing: the game module loads asynchronously.

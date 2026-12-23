@@ -3,10 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { GameRunner, readStorage, writeStorage, type GameResult, type Phase } from "@/engine/runtime";
 import { clientGames } from "@/games/client-registry";
-import { getMessages } from "@/i18n";
+import { format, getMessages } from "@/i18n";
+import { mergeStats, SessionPool, submitRun, type Session, type Stats } from "@/lib/arcade-client";
+import { TurnstileWidget } from "@/lib/turnstile";
 import styles from "./GameShell.module.css";
 
 const t = getMessages().game;
+
+type Submission =
+  | { status: "idle" | "checking" | "unranked" }
+  | { status: "recorded"; record: boolean }
+  | { status: "rejected"; reason: string };
 
 function bestKey(slug: string): string {
   return `code6:best:${slug}`;
@@ -21,14 +28,20 @@ function randomSeed(): number {
 export interface GameShellProps {
   slug: string;
   title: string;
+  /** Public Turnstile site key; without it, scores are sent without a Turnstile token. */
+  turnstileSiteKey?: string | undefined;
+  initialStats: Stats;
 }
 
-export function GameShell({ slug, title }: GameShellProps) {
+export function GameShell({ slug, title, turnstileSiteKey, initialStats }: GameShellProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
+  const turnstileRef = useRef<HTMLDivElement>(null);
   const runnerRef = useRef<GameRunner<unknown> | null>(null);
   const [phase, setPhase] = useState<Phase>("loading");
   const [result, setResult] = useState<GameResult | null>(null);
+  const [submission, setSubmission] = useState<Submission>({ status: "idle" });
+  const [stats, setStats] = useState<Stats>(initialStats);
   const [best, setBest] = useState<number | null>(null);
   const [newBest, setNewBest] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -40,19 +53,66 @@ export function GameShell({ slug, title }: GameShellProps) {
     if (!canvas || !surface || !load) return;
 
     let cancelled = false;
+    const pool = new SessionPool(slug);
+    const widget =
+      turnstileSiteKey && turnstileRef.current
+        ? new TurnstileWidget(turnstileRef.current, turnstileSiteKey)
+        : null;
+    let session: Session | null = null;
+    // Increases with every game, so a late answer never overwrites a newer game's status.
+    let generation = 0;
+
+    const submit = async (finished: GameResult, played: Session | null) => {
+      const mine = generation;
+      const current = () => !cancelled && mine === generation;
+      if (!played) {
+        setSubmission({ status: "unranked" });
+        return;
+      }
+      setSubmission({ status: "checking" });
+      let turnstile = "";
+      if (widget) {
+        try {
+          turnstile = await widget.token();
+        } catch {
+          if (current()) setSubmission({ status: "rejected", reason: "captcha" });
+          return;
+        }
+      }
+      const response = await submitRun(slug, { token: played.token, presses: finished.presses, turnstile });
+      if (cancelled) return;
+      // A late answer from an earlier game never moves the world stats backwards.
+      if (response.ok) setStats((previous) => mergeStats(previous, response));
+      if (!current()) return;
+      if (response.ok) {
+        setSubmission({ status: "recorded", record: response.record });
+      } else {
+        setSubmission({ status: "rejected", reason: response.error });
+      }
+    };
+
+    pool.prefetch();
     load().then(
       (game) => {
         if (cancelled) return;
         const stored = Number(readStorage(bestKey(slug)));
         if (Number.isSafeInteger(stored) && stored > 0) setBest(stored);
+
         const runner = new GameRunner({
           canvas,
           surface,
           game,
-          newSeed: async () => randomSeed(),
+          newSeed: async () => {
+            session = await pool.take();
+            return session?.seed ?? randomSeed();
+          },
           onPhase: (next) => {
             setPhase(next);
-            if (next === "playing") setNewBest(false);
+            if (next === "loading") generation++;
+            if (next === "playing") {
+              setNewBest(false);
+              setSubmission({ status: "idle" });
+            }
           },
           onGameOver: (finished) => {
             setResult(finished);
@@ -62,6 +122,10 @@ export function GameShell({ slug, title }: GameShellProps) {
               setBest(finished.score);
               setNewBest(previous > 0);
             }
+            const played = session;
+            session = null;
+            pool.prefetch();
+            void submit(finished, played);
           },
         });
         runnerRef.current = runner;
@@ -78,8 +142,9 @@ export function GameShell({ slug, title }: GameShellProps) {
       cancelled = true;
       runnerRef.current?.destroy();
       runnerRef.current = null;
+      widget?.destroy();
     };
-  }, [slug]);
+  }, [slug, turnstileSiteKey]);
 
   const toggleMute = () => {
     const next = !muted;
@@ -113,15 +178,32 @@ export function GameShell({ slug, title }: GameShellProps) {
                 {t.score} <strong data-testid="final-score">{result.score}</strong>
               </p>
               {newBest && <p className={styles.newBest}>{t.newBest}</p>}
+              <p className={styles.status} data-testid="submission" data-status={submission.status}>
+                {submission.status === "checking" && t.checking}
+                {submission.status === "unranked" && t.unranked}
+                {submission.status === "recorded" && (submission.record ? t.worldRecord : t.recorded)}
+                {submission.status === "rejected" && format(t.rejected, { reason: submission.reason })}
+              </p>
               <p className={styles.prompt}>{t.pressToRetry}</p>
             </div>
           )}
         </div>
       </div>
       <div className={styles.toolbar}>
-        <span className={styles.best}>
-          {t.best} <strong data-testid="best-score">{best ?? "—"}</strong>
-        </span>
+        <dl className={styles.stats}>
+          <div>
+            <dt>{t.worldBest}</dt>
+            <dd data-testid="world-best">{stats.best}</dd>
+          </div>
+          <div>
+            <dt>{t.gamesPlayed}</dt>
+            <dd data-testid="games-played">{stats.gamesPlayed}</dd>
+          </div>
+          <div>
+            <dt>{t.yourBest}</dt>
+            <dd data-testid="best-score">{best ?? "—"}</dd>
+          </div>
+        </dl>
         <button
           type="button"
           className={styles.mute}
@@ -133,6 +215,7 @@ export function GameShell({ slug, title }: GameShellProps) {
           {muted ? "🔇" : "🔊"}
         </button>
       </div>
+      <div ref={turnstileRef} className={styles.turnstile} />
     </div>
   );
 }

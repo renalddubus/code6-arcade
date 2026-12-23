@@ -6,6 +6,9 @@ import { SiteFrame } from "@/components/SiteFrame";
 import { findGame, games } from "@/games/registry";
 import { featuredGame, releasedGames } from "@/games/schedule";
 import { getMessages } from "@/i18n";
+import { getStats } from "@/server/arcade";
+import { arcade } from "@/server/app";
+import { readConfig } from "@/server/config";
 import styles from "../page.module.css";
 
 // "This week" and the list of released games depend on today's date.
@@ -28,6 +31,8 @@ export default async function GamePage({ params }: { params: Params }) {
   const now = new Date();
   const isFeatured = featuredGame(games, now, process.env.FEATURED_GAME)?.slug === game.slug;
   const others = releasedGames(games, now).filter((other) => other.slug !== game.slug);
+  const { db } = arcade();
+  const otherStats = Object.fromEntries(others.map((other) => [other.slug, getStats(db, other.slug)]));
 
   return (
     <SiteFrame>
@@ -40,11 +45,16 @@ export default async function GamePage({ params }: { params: Params }) {
           {game.tagline} {game.howTo}
         </p>
       </section>
-      <GameShell slug={game.slug} title={game.title} />
+      <GameShell
+        slug={game.slug}
+        title={game.title}
+        turnstileSiteKey={readConfig().turnstileSiteKey}
+        initialStats={getStats(db, game.slug)}
+      />
       {others.length > 0 && (
         <section className={styles.section}>
           <h2>{t.moreGames}</h2>
-          <GameList games={others} />
+          <GameList games={others} stats={otherStats} />
         </section>
       )}
     </SiteFrame>

@@ -101,9 +101,49 @@
   color: var(--muted);
 }
 
-.best strong {
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  margin: 0;
+}
+
+.stats div {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+.stats dt {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.stats dd {
+  margin: 0;
   color: var(--text);
-  margin-left: 0.3rem;
+  font-weight: 700;
+}
+
+.status {
+  margin: 0;
+  min-height: 1.2em;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.status[data-status="recorded"] {
+  color: var(--accent);
+}
+
+.turnstile:empty {
+  display: none;
+}
+
+.turnstile {
+  display: flex;
+  justify-content: center;
 }
 
 .mute {
