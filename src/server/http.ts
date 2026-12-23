@@ -10,7 +10,7 @@ export async function readJson(request: Request): Promise<unknown> {
   const length = Number(request.headers.get("content-length") ?? 0);
   if (length > LIMITS.maxBodyBytes) return null;
   const text = await request.text();
-  if (text.length > LIMITS.maxBodyBytes) return null;
+  if (Buffer.byteLength(text, "utf8") > LIMITS.maxBodyBytes) return null;
   try {
     return JSON.parse(text);
   } catch {

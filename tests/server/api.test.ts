@@ -153,3 +153,14 @@ describe("API", () => {
     }
   });
 });
+
+describe("request size", () => {
+  it("counts bytes, not characters", async () => {
+    // 30k three-byte characters: under 64 KiB in UTF-16 code units, over it in bytes.
+    const body = JSON.stringify({ token: "x", presses: [], turnstile: "€".repeat(30_000) });
+    expect(body.length).toBeLessThan(64 * 1024);
+    const request = new Request("http://localhost/api/games/flip/runs", { method: "POST", body });
+    const response = await postRun(request, params("flip"));
+    expect(response.status).toBe(400);
+  });
+});

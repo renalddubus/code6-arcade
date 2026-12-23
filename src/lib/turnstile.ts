@@ -58,8 +58,10 @@ export class TurnstileWidget {
     void loadScript().catch(() => {});
   }
 
+  /** A newer request cancels the pending one, so callbacks never cross. */
   async token(): Promise<string> {
     const api = await loadScript();
+    this.pending?.reject(new Error("turnstile superseded"));
     return new Promise<string>((resolve, reject) => {
       const timer = setTimeout(() => settle(null, new Error("turnstile timeout")), 60_000);
       const settle = (token: string | null, error?: Error) => {

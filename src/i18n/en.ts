@@ -14,6 +14,7 @@ export const en = {
   game: {
     pressToStart: "Press Space, click or tap to play",
     loading: "Getting ready…",
+    loadFailed: "The game could not be loaded. Check your connection and reload the page.",
     paused: "Paused — press to resume",
     gameOver: "Game over",
     score: "Score",
