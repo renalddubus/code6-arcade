@@ -163,4 +163,26 @@ describe("request size", () => {
     const response = await postRun(request, params("flip"));
     expect(response.status).toBe(400);
   });
+
+  it("stops reading a streamed body without content-length once it is too large", async () => {
+    let sent = 0;
+    const chunk = new Uint8Array(16 * 1024).fill(0x20);
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        // Would stream 10 MiB if read to the end.
+        if (sent >= 10 * 1024 * 1024) return controller.close();
+        sent += chunk.byteLength;
+        controller.enqueue(chunk);
+      },
+    });
+    const request = new Request("http://localhost/api/games/flip/runs", {
+      method: "POST",
+      body,
+      duplex: "half",
+    } as RequestInit);
+    expect(request.headers.get("content-length")).toBeNull();
+    const response = await postRun(request, params("flip"));
+    expect(response.status).toBe(400);
+    expect(sent).toBeLessThan(256 * 1024);
+  });
 });
