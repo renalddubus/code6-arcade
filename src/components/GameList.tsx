@@ -5,7 +5,12 @@ import styles from "@/app/page.module.css";
 
 const t = getMessages().game;
 
-export function GameList({ games }: { games: readonly GameMeta[] }) {
+export interface GameListProps {
+  games: readonly GameMeta[];
+  stats?: Readonly<Record<string, { best: number; gamesPlayed: number }>>;
+}
+
+export function GameList({ games, stats = {} }: GameListProps) {
   return (
     <ul className={styles.games}>
       {games.map((game) => (
@@ -15,6 +20,14 @@ export function GameList({ games }: { games: readonly GameMeta[] }) {
             <span>{game.tagline}</span>
             <br />
             <small>{format(t.releasedOn, { date: game.releaseDate })}</small>
+            {stats[game.slug] && (
+              <>
+                <br />
+                <small>
+                  {format(t.stats, { best: stats[game.slug]!.best, played: stats[game.slug]!.gamesPlayed })}
+                </small>
+              </>
+            )}
           </Link>
         </li>
       ))}
