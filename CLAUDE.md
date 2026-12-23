@@ -25,6 +25,7 @@ https://arcade.code6.cloud. `/` redirects to the game of the week; every game ke
 | End to end | `npm run e2e` (needs Playwright browsers)    |
 | Format     | `npm run format`                             |
 | Build      | `npm run build`                              |
+| Docker     | `docker build -t code6-arcade .`             |
 
 Node is not installed on the kami VM: run commands in a container, for example
 `docker run --rm -it -v "$PWD":/app -w /app -u "$(id -u):$(id -g)" -e HOME=/tmp node:24-alpine npm test`,
@@ -42,6 +43,8 @@ and `mcr.microsoft.com/playwright:v1.66.1-noble` for end-to-end tests.
   (`arcade.ts`), Turnstile, rate limiting, config.
 - `src/lib/` — browser clients for the API and Turnstile.
 - `src/components/` — React components; `src/i18n/` — UI messages.
+- `Dockerfile`, `deploy/compose.yaml` — image and example deployment (host port 10000; the
+  project's port block is 10000-10009, 10009 is for previews on the kami VM).
 - `tests/` — Vitest tests and helpers (`determinism.ts`, `bot.ts`); `e2e/` — Playwright.
 
 ## Conventions
@@ -69,6 +72,8 @@ and `mcr.microsoft.com/playwright:v1.66.1-noble` for end-to-end tests.
 - Database changes: append a migration to `src/server/migrations.ts`; never edit a released one.
 - No player data: no names, no stored IPs, no fingerprint. "Games played" counts runs validated by
   the replay, not sessions.
+- `E2E_BASE_URL=http://host:port npm run e2e` runs the end-to-end tests against a running server,
+  such as the Docker image.
 - End-to-end tests run against a production build (`npm run build && npm run e2e`); wait for the
   "Press Space" prompt before pressing: the game module loads asynchronously.
 - The repository uses the SHA-256 object format: `actions/checkout` cannot fetch it, so workflows
