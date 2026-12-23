@@ -6,6 +6,14 @@ a single button: <kbd>Space</kbd>, a click or a tap.
 ▶ **Play at [arcade.code6.cloud](https://arcade.code6.cloud)** — the home page always opens the
 game of the week, and every past game stays playable.
 
+[![Flip: a cyan square runs between pink blocks on a neon grid](docs/flip.png)](https://arcade.code6.cloud/flip)
+
+## Games
+
+| Released   | Game                                        | One button…                                                   |
+| ---------- | ------------------------------------------- | ------------------------------------------------------------- |
+| 2026-12-28 | [**Flip**](https://arcade.code6.cloud/flip) | flips gravity. Run on the floor or the ceiling, thread gates. |
+
 ## How it works
 
 Each game is a tiny deterministic simulation running at a fixed 60 ticks per second:
