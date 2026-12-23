@@ -59,8 +59,12 @@ export function GameShell({ slug, title, turnstileSiteKey, initialStats }: GameS
         ? new TurnstileWidget(turnstileRef.current, turnstileSiteKey)
         : null;
     let session: Session | null = null;
+    // Increases with every game, so a late answer never overwrites a newer game's status.
+    let generation = 0;
 
     const submit = async (finished: GameResult, played: Session | null) => {
+      const mine = generation;
+      const current = () => !cancelled && mine === generation;
       if (!played) {
         setSubmission({ status: "unranked" });
         return;
@@ -71,62 +75,67 @@ export function GameShell({ slug, title, turnstileSiteKey, initialStats }: GameS
         try {
           turnstile = await widget.token();
         } catch {
-          if (!cancelled) setSubmission({ status: "rejected", reason: "captcha" });
+          if (current()) setSubmission({ status: "rejected", reason: "captcha" });
           return;
         }
       }
       const response = await submitRun(slug, { token: played.token, presses: finished.presses, turnstile });
       if (cancelled) return;
+      if (response.ok) setStats({ best: response.best, gamesPlayed: response.gamesPlayed });
+      if (!current()) return;
       if (response.ok) {
         setSubmission({ status: "recorded", record: response.record });
-        setStats({ best: response.best, gamesPlayed: response.gamesPlayed });
       } else {
         setSubmission({ status: "rejected", reason: response.error });
       }
     };
 
     pool.prefetch();
-    load().then((game) => {
-      if (cancelled) return;
-      const stored = Number(readStorage(bestKey(slug)));
-      if (Number.isSafeInteger(stored) && stored > 0) setBest(stored);
+    load().then(
+      (game) => {
+        if (cancelled) return;
+        const stored = Number(readStorage(bestKey(slug)));
+        if (Number.isSafeInteger(stored) && stored > 0) setBest(stored);
 
-      const runner = new GameRunner({
-        canvas,
-        surface,
-        game,
-        newSeed: async () => {
-          session = await pool.take();
-          return session?.seed ?? randomSeed();
-        },
-        onPhase: (next) => {
-          setPhase(next);
-          if (next === "playing") {
-            setNewBest(false);
-            setSubmission({ status: "idle" });
-          }
-        },
-        onGameOver: (finished) => {
-          setResult(finished);
-          const previous = Number(readStorage(bestKey(slug))) || 0;
-          if (finished.score > previous) {
-            writeStorage(bestKey(slug), String(finished.score));
-            setBest(finished.score);
-            setNewBest(previous > 0);
-          }
-          const played = session;
-          session = null;
-          pool.prefetch();
-          void submit(finished, played);
-        },
-      });
-      runnerRef.current = runner;
-      setMuted(runner.sound.muted);
-      setPhase(runner.phase);
-    }, () => {
-      // The game's code could not be downloaded (network error, new deployment).
-      if (!cancelled) setPhase("error");
-    });
+        const runner = new GameRunner({
+          canvas,
+          surface,
+          game,
+          newSeed: async () => {
+            session = await pool.take();
+            return session?.seed ?? randomSeed();
+          },
+          onPhase: (next) => {
+            setPhase(next);
+            if (next === "loading") generation++;
+            if (next === "playing") {
+              setNewBest(false);
+              setSubmission({ status: "idle" });
+            }
+          },
+          onGameOver: (finished) => {
+            setResult(finished);
+            const previous = Number(readStorage(bestKey(slug))) || 0;
+            if (finished.score > previous) {
+              writeStorage(bestKey(slug), String(finished.score));
+              setBest(finished.score);
+              setNewBest(previous > 0);
+            }
+            const played = session;
+            session = null;
+            pool.prefetch();
+            void submit(finished, played);
+          },
+        });
+        runnerRef.current = runner;
+        setMuted(runner.sound.muted);
+        setPhase(runner.phase);
+      },
+      () => {
+        // The game's code could not be downloaded (network error, new deployment).
+        if (!cancelled) setPhase("error");
+      },
+    );
 
     return () => {
       cancelled = true;
