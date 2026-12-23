@@ -13,7 +13,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      # actions/checkout initialises a SHA-1 repository and cannot fetch from
+      # this SHA-256 repository, so check out by hand.
+      - name: Check out (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "https://github.com/${REPOSITORY}.git"
+          git -c http.extraheader="Authorization: Basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
+            fetch --quiet --depth=1 origin "$SHA"
+          git checkout --quiet --detach FETCH_HEAD
       - uses: actions/setup-node@v5
         with:
           node-version: 24
