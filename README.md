@@ -120,8 +120,16 @@ docker compose pull && docker compose up -d
 A new game ships every Monday: merge, wait for the image, then `docker compose pull && docker
 compose up -d`. The game's `releaseDate` makes it the game of the week from that day, with no
 configuration change. Expose the port to Cloudflare only: the app reads the client IP from
-`cf-connecting-ip` for rate limiting. To back up the scores, copy `arcade.sqlite` from the volume
-(for example with `sqlite3 arcade.sqlite ".backup backup.sqlite"`).
+`cf-connecting-ip` for rate limiting.
+
+To back up the scores, do not copy `arcade.sqlite` alone: the database runs in WAL mode and recent
+writes may still sit in `arcade.sqlite-wal`. Use SQLite's online backup, built into Node:
+
+```sh
+docker compose exec arcade node -e "const s = require('node:sqlite'); \
+  s.backup(new s.DatabaseSync('/data/arcade.sqlite'), '/data/backup.sqlite')"
+docker compose cp arcade:/data/backup.sqlite ./arcade-$(date +%F).sqlite
+```
 
 ## Tech
 
