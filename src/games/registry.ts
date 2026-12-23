@@ -4,12 +4,16 @@
  * and in client-registry.ts.
  */
 import type { AnyGameSim } from "@/engine/sim";
+import { flipMeta } from "./flip/meta";
+import { flipSim } from "./flip/sim";
 import type { GameMeta } from "./types";
 
-export const games: readonly GameMeta[] = [];
+export const games: readonly GameMeta[] = [flipMeta];
 
 /** Simulations, used by the server to replay games. */
-export const sims: Readonly<Record<string, AnyGameSim>> = {};
+export const sims: Readonly<Record<string, AnyGameSim>> = {
+  flip: flipSim as AnyGameSim,
+};
 
 export function findGame(slug: string): GameMeta | undefined {
   return games.find((game) => game.slug === slug);
