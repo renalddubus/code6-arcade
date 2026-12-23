@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { games as registry } from "@/games/registry";
 import { featuredGame, releasedGames } from "@/games/schedule";
 import type { GameMeta } from "@/games/types";
 import { format } from "@/i18n";
@@ -32,6 +33,18 @@ describe("schedule", () => {
 
   it("lists released games newest first", () => {
     expect(releasedGames(games, new Date("2027-01-12T00:00:00Z")).map((g) => g.slug)).toEqual(["b", "a"]);
+  });
+});
+
+describe("registry", () => {
+  it("releases games on Mondays", () => {
+    for (const meta of registry)
+      expect(new Date(`${meta.releaseDate}T00:00:00Z`).getUTCDay(), meta.slug).toBe(1);
+  });
+
+  it("features Flip from Monday 2026-12-21", () => {
+    expect(featuredGame(registry, new Date("2026-12-20T23:59:59Z"))).toBeUndefined();
+    expect(featuredGame(registry, new Date("2026-12-21T00:00:00Z"))?.slug).toBe("flip");
   });
 });
 

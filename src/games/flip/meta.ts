@@ -5,6 +5,6 @@ export const flipMeta: GameMeta = {
   title: "Flip",
   tagline: "Gravity is a suggestion.",
   howTo: "Press to flip gravity and slip between the blocks.",
-  releaseDate: "2026-12-28",
+  releaseDate: "2026-12-21",
   accent: "#4df3ff",
 };
