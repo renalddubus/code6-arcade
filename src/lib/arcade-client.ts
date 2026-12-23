@@ -15,6 +15,14 @@ export type RunResponse =
   | { ok: true; score: number; record: boolean; best: number; gamesPlayed: number }
   | { ok: false; error: string };
 
+/** World stats only grow: keep the larger values, whatever order answers arrive in. */
+export function mergeStats(previous: Stats, next: Stats): Stats {
+  return {
+    best: Math.max(previous.best, next.best),
+    gamesPlayed: Math.max(previous.gamesPlayed, next.gamesPlayed),
+  };
+}
+
 async function createSession(game: string): Promise<Session | null> {
   try {
     const response = await fetch(`/api/games/${game}/sessions`, { method: "POST" });
