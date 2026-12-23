@@ -40,33 +40,39 @@ export function GameShell({ slug, title }: GameShellProps) {
     if (!canvas || !surface || !load) return;
 
     let cancelled = false;
-    void load().then((game) => {
-      if (cancelled) return;
-      const stored = Number(readStorage(bestKey(slug)));
-      if (Number.isSafeInteger(stored) && stored > 0) setBest(stored);
-      const runner = new GameRunner({
-        canvas,
-        surface,
-        game,
-        newSeed: async () => randomSeed(),
-        onPhase: (next) => {
-          setPhase(next);
-          if (next === "playing") setNewBest(false);
-        },
-        onGameOver: (finished) => {
-          setResult(finished);
-          const previous = Number(readStorage(bestKey(slug))) || 0;
-          if (finished.score > previous) {
-            writeStorage(bestKey(slug), String(finished.score));
-            setBest(finished.score);
-            setNewBest(previous > 0);
-          }
-        },
-      });
-      runnerRef.current = runner;
-      setMuted(runner.sound.muted);
-      setPhase(runner.phase);
-    });
+    load().then(
+      (game) => {
+        if (cancelled) return;
+        const stored = Number(readStorage(bestKey(slug)));
+        if (Number.isSafeInteger(stored) && stored > 0) setBest(stored);
+        const runner = new GameRunner({
+          canvas,
+          surface,
+          game,
+          newSeed: async () => randomSeed(),
+          onPhase: (next) => {
+            setPhase(next);
+            if (next === "playing") setNewBest(false);
+          },
+          onGameOver: (finished) => {
+            setResult(finished);
+            const previous = Number(readStorage(bestKey(slug))) || 0;
+            if (finished.score > previous) {
+              writeStorage(bestKey(slug), String(finished.score));
+              setBest(finished.score);
+              setNewBest(previous > 0);
+            }
+          },
+        });
+        runnerRef.current = runner;
+        setMuted(runner.sound.muted);
+        setPhase(runner.phase);
+      },
+      () => {
+        // The game's code could not be downloaded (network error, new deployment).
+        if (!cancelled) setPhase("error");
+      },
+    );
 
     return () => {
       cancelled = true;
@@ -93,6 +99,11 @@ export function GameShell({ slug, title }: GameShellProps) {
         <canvas ref={canvasRef} className={styles.canvas} />
         <div className={styles.overlay} aria-live="polite">
           {phase === "loading" && <p className={styles.prompt}>{t.loading}</p>}
+          {phase === "error" && (
+            <p className={styles.error} role="alert">
+              {t.loadFailed}
+            </p>
+          )}
           {phase === "ready" && <p className={styles.prompt}>{t.pressToStart}</p>}
           {phase === "paused" && <p className={styles.prompt}>{t.paused}</p>}
           {phase === "over" && result && (

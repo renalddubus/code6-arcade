@@ -44,8 +44,7 @@ Register it in `src/games/registry.ts` and `src/games/client-registry.ts`. The e
 fixed-step loop, input (keyboard, mouse, touch), pause when the tab is hidden, sound with a mute
 toggle, high-density canvas scaling, `prefers-reduced-motion`, and the personal best stored on the
 device. ESLint rejects non-deterministic calls in simulation files, and
-[`tests/helpers`](tests/helpers) provide determinism checks and a brute-force bot to prove a game
-stays playable.
+[`tests/helpers`](tests/helpers) provide determinism checks for every game's tests.
 
 ## Development
 
