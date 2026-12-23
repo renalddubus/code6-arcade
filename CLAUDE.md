@@ -1,0 +1,64 @@
+# code6 arcade
+
+## Goal
+
+A new one-button arcade game every week, playable on desktop and mobile, served at
+https://arcade.code6.cloud. `/` redirects to the game of the week; every game keeps its own page
+(`/flip`, …) and stays playable. The repository is also a public showcase: keep the README polished.
+
+## Stack
+
+- Next.js 16 (App Router, `output: "standalone"`), React 19, TypeScript (strict).
+- Games are drawn on a `<canvas>`; no game framework.
+- SQLite through Node's built-in `node:sqlite` (no native dependency), stored in a Docker volume.
+- Cloudflare Turnstile against bots. Docker image published to ghcr.io by GitHub Actions.
+- Node 24. Tests: Vitest (unit), Playwright (end to end). ESLint (flat config) and Prettier.
+
+## Commands
+
+| Task       | Command                                      |
+| ---------- | -------------------------------------------- |
+| Install    | `npm ci`                                     |
+| Dev server | `npm run dev` (http://localhost:3000)        |
+| All checks | `npm run check` (lint, format, types, tests) |
+| Unit tests | `npm test`                                   |
+| End to end | `npm run e2e` (needs Playwright browsers)    |
+| Format     | `npm run format`                             |
+| Build      | `npm run build`                              |
+
+Node is not installed on the kami VM: run commands in a container, for example
+`docker run --rm -it -v "$PWD":/app -w /app -u "$(id -u):$(id -g)" -e HOME=/tmp node:24-alpine npm test`,
+and `mcr.microsoft.com/playwright:v1.66.1-noble` for end-to-end tests.
+
+## Layout
+
+- `src/engine/sim/` — deterministic code shared by browser and server: seeded RNG, fixed point,
+  `GameSim` interface, `replay()`.
+- `src/engine/runtime/` — browser only: fixed-step loop, one-button input, sound, canvas fit, runner.
+- `src/games/<slug>/` — one folder per game: `meta.ts`, `sim.ts`, `render.ts`, `client.ts`.
+- `src/games/registry.ts` and `client-registry.ts` — the list of games.
+- `src/app/` — pages; `src/components/` — React components; `src/i18n/` — UI messages.
+- `tests/` — Vitest tests and helpers (`determinism.ts`, `bot.ts`); `e2e/` — Playwright.
+
+## Conventions
+
+- **Determinism is the anti-cheat.** The browser never sends a score: it sends the server-issued
+  seed and the ticks at which the button was pressed; the server replays the game with the same
+  `sim.ts`. Therefore, in `src/engine/sim/` and `src/games/*/sim.ts`:
+  - fixed 60 Hz step; one `step()` call is one tick;
+  - integers only (fixed point from `@/engine/sim/fixed`); no `Math.random`, `Date`,
+    `Math.sin/cos/pow/exp/…` (ESLint enforces this list);
+  - all randomness from the seeded generator stored in the state.
+- Changing a game's rules after release breaks the replay of games in progress: bump
+  `sim.version` and update the golden test on purpose.
+- Every game has tests: integer state, same presses → same score, golden reference game, and a
+  bot (`tests/helpers/bot.ts`) proving the game stays playable.
+- Adding a game: create `src/games/<slug>/`, add it to both registries with a Monday
+  `releaseDate`. Rendering may use any browser API; only the simulation is restricted.
+- UI text lives in `src/i18n/en.ts` (English by default); do not hard-code strings in components.
+- Accessibility and comfort: Space, click and tap; pause when the tab is hidden; mute toggle;
+  respect `prefers-reduced-motion` (no squash, trails or flashes).
+- Code, commits, PRs and docs in English. Branches `feat/…`, `fix/…`, `chore/…`; never commit on
+  `main`; kannushi merges.
+- No secrets in the repository: configuration goes in `.env` (see `.env.example`), filled in by
+  kannushi.

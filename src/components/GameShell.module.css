@@ -1,0 +1,135 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.surface {
+  position: relative;
+  /* Fit the 16:9 surface in the viewport, leaving room for the title and toolbar. */
+  width: min(100%, calc((100dvh - 15rem) * 16 / 9));
+  min-width: min(100%, 280px);
+  margin-inline: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #05060b;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 20px 60px -20px var(--accent-glow);
+  cursor: pointer;
+  /* One-button game: no scrolling, no double-tap zoom, no text selection. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  text-align: center;
+  padding: 1rem;
+}
+
+.prompt {
+  margin: 0;
+  font-size: clamp(0.85rem, 2.5vw, 1.1rem);
+  letter-spacing: 0.04em;
+  color: var(--text);
+  text-shadow: 0 2px 8px #000;
+  animation: blink 1.6s ease-in-out infinite;
+}
+
+.error {
+  margin: 0;
+  color: var(--text);
+  text-shadow: 0 2px 8px #000;
+}
+
+.card {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1rem 1.5rem;
+  border-radius: 10px;
+  background: rgb(5 6 11 / 0.78);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.over {
+  margin: 0;
+  font-size: clamp(1.2rem, 4vw, 2rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.score {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.score strong {
+  font-size: 1.6rem;
+  margin-left: 0.3rem;
+}
+
+.newBest {
+  margin: 0;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.toolbar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--muted);
+}
+
+.best strong {
+  color: var(--text);
+  margin-left: 0.3rem;
+}
+
+.mute {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.mute:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prompt {
+    animation: none;
+  }
+}

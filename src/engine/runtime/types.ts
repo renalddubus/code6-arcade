@@ -1,0 +1,41 @@
+import type { GameEvent, GameSim } from "../sim/types";
+import type { SoundName } from "./audio";
+
+export type Phase = "loading" | "error" | "ready" | "playing" | "paused" | "over";
+
+export interface RenderFrame {
+  /** Simulation ticks elapsed in the current game. */
+  tick: number;
+  phase: Phase;
+  /** True when the player asked the system for reduced motion. */
+  reducedMotion: boolean;
+  /** Milliseconds since the runner started, for purely cosmetic animation. */
+  time: number;
+}
+
+/** Draws a simulation state. Runs in the browser only, so it may use any API. */
+export interface GameRenderer<S> {
+  /** Logical world size in pixels; the canvas is scaled to fit. */
+  readonly width: number;
+  readonly height: number;
+  draw(ctx: CanvasRenderingContext2D, state: S, frame: RenderFrame): void;
+}
+
+/** Everything the browser needs to play a game. */
+export interface ClientGame<S> {
+  sim: GameSim<S>;
+  renderer: GameRenderer<S>;
+  /** Sound played for each simulation event. */
+  sounds?: Partial<Record<GameEvent, SoundName>>;
+}
+
+export interface GameResult {
+  seed: number;
+  /** Ticks at which the button was pressed. */
+  presses: number[];
+  ticks: number;
+  /** Score computed locally, for display. The server recomputes it. */
+  score: number;
+  /** Wall-clock milliseconds spent in the game, pauses excluded. */
+  playedMs: number;
+}
