@@ -32,7 +32,7 @@ const OBSTACLE_WIDTH = fx(18);
 const GATE_GAP = fx(104);
 const MIN_BLOCK = 50;
 const MAX_BLOCK = 150;
-/** Ticks before the first obstacle reaches the runner. */
+/** Distance scrolled before the first obstacle spawns, in 1/256 px. */
 const FIRST_SPAWN = fx(WORLD_WIDTH - PLAYER_X + 120);
 
 export const Kind = {
