@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { GameRunner, readStorage, writeStorage, type GameResult, type Phase } from "@/engine/runtime";
 import { clientGames } from "@/games/client-registry";
 import { format, getMessages } from "@/i18n";
-import { SessionPool, submitRun, type Session, type Stats } from "@/lib/arcade-client";
+import { mergeStats, SessionPool, submitRun, type Session, type Stats } from "@/lib/arcade-client";
 import { TurnstileWidget } from "@/lib/turnstile";
 import styles from "./GameShell.module.css";
 
@@ -81,7 +81,8 @@ export function GameShell({ slug, title, turnstileSiteKey, initialStats }: GameS
       }
       const response = await submitRun(slug, { token: played.token, presses: finished.presses, turnstile });
       if (cancelled) return;
-      if (response.ok) setStats({ best: response.best, gamesPlayed: response.gamesPlayed });
+      // A late answer from an earlier game never moves the world stats backwards.
+      if (response.ok) setStats((previous) => mergeStats(previous, response));
       if (!current()) return;
       if (response.ok) {
         setSubmission({ status: "recorded", record: response.record });
