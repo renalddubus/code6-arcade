@@ -71,5 +71,3 @@ and `mcr.microsoft.com/playwright:v1.66.1-noble` for end-to-end tests.
   the replay, not sessions.
 - End-to-end tests run against a production build (`npm run build && npm run e2e`); wait for the
   "Press Space" prompt before pressing: the game module loads asynchronously.
-- The repository uses the SHA-256 object format: `actions/checkout` cannot fetch it, so workflows
-  check out by hand (see `.github/workflows/ci.yml`).
