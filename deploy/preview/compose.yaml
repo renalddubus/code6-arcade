@@ -1,0 +1,44 @@
+# Local preview on the kami VM: play the games from the local network.
+# Not the production deployment (see deploy/compose.yaml for atrox-docker).
+#
+#   cp deploy/preview/env.example deploy/preview/.env.preview.local
+#   docker compose -f deploy/preview/compose.yaml up -d --build
+#
+# Without Cloudflare in front, the app reads the client IP from
+# x-forwarded-for, which Next.js fills with the connection address when the
+# request has none. A client on the local network can still forge it to dodge
+# the per-IP rate limit: acceptable for a preview, never for production.
+
+name: code6-arcade-preview
+
+services:
+  arcade:
+    image: code6-arcade:preview
+    build:
+      context: ../..
+    container_name: code6-arcade-preview
+    restart: unless-stopped
+    ports:
+      # Port 10009: preview port of the code6-arcade block (10000-10009).
+      # Published on the VM's LAN address only.
+      - "192.168.100.100:10009:3000"
+    env_file: .env.preview.local
+    environment:
+      NODE_ENV: production
+      DATA_DIR: /data
+      PUBLIC_URL: http://192.168.100.100:10009
+      CLIENT_IP_HEADER: x-forwarded-for
+      # Show Flip on / before its release date.
+      FEATURED_GAME: flip
+    volumes:
+      - preview-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  preview-data:
