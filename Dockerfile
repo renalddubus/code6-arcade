@@ -9,7 +9,10 @@ RUN npm ci --no-audit --no-fund
 # ---- Build ------------------------------------------------------------------
 FROM node:24-alpine AS build
 WORKDIR /app
-ENV NEXT_TELEMETRY_DISABLED=1
+# Set by the publish workflow (see .github/workflows/publish.yml); "dev" otherwise.
+ARG APP_VERSION=dev
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    APP_VERSION=$APP_VERSION
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
@@ -17,7 +20,9 @@ RUN npm run build
 # ---- Runtime ----------------------------------------------------------------
 FROM node:24-alpine AS runtime
 WORKDIR /app
-ENV NODE_ENV=production \
+ARG APP_VERSION=dev
+ENV APP_VERSION=$APP_VERSION \
+    NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
     HOSTNAME=0.0.0.0 \

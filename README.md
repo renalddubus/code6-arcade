@@ -104,9 +104,11 @@ Migrations live in [`src/server/migrations.ts`](src/server/migrations.ts) and ru
 
 Every push to `main` publishes a Docker image to
 [`ghcr.io/renalddubus/code6-arcade`](https://github.com/renalddubus/code6-arcade/pkgs/container/code6-arcade)
-(`latest`, short SHA, and `X.Y.Z` for `vX.Y.Z` tags). The image runs the Next.js standalone server
-as an unprivileged user, keeps SQLite in the `/data` volume, and reports its health on
-`/api/health`.
+(`latest`, short SHA, and `X.Y.Z` for `vX.Y.Z` tags), plus a build version `MAJOR.MINOR.N`:
+`MAJOR.MINOR` comes from `package.json` and `N` is the number of commits on `main`, so every merge
+publishes a new version. The version is shown in the site footer and returned by `/api/health`.
+The image runs the Next.js standalone server as an unprivileged user, keeps SQLite in the `/data`
+volume, and reports its health on `/api/health`.
 
 [`deploy/compose.yaml`](deploy/compose.yaml) is a ready-to-use example: the container listens on
 3000 and is published on host port **10000**, behind Cloudflare.

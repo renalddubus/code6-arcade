@@ -105,3 +105,21 @@
   max-width: 60ch;
   line-height: 1.6;
 }
+
+/* Shown on / while no game is released: fills the space between header and footer. */
+.comingSoon {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+.comingSoon p {
+  margin: 0;
+  max-width: 22ch;
+  font-size: clamp(1.75rem, 6vw, 3.5rem);
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  text-shadow: 0 0 24px var(--accent-glow);
+}

@@ -21,7 +21,9 @@ export default function Home() {
   const released = releasedGames(games, now);
   return (
     <SiteFrame>
-      <p className={styles.prose}>{t.comingSoon}</p>
+      <div className={styles.comingSoon}>
+        <p>{t.comingSoon}</p>
+      </div>
       {released.length > 0 && (
         <section className={styles.section}>
           <h2>{t.allGames}</h2>
