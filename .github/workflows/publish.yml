@@ -24,6 +24,27 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Full history: the patch version counts the commits.
+          fetch-depth: 0
+
+      # MAJOR.MINOR from package.json, PATCH = number of commits on main, so
+      # every merge publishes a new version. Pull requests get a -pr.N suffix.
+      - id: version
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          base=$(node -p "require('./package.json').version.split('.').slice(0, 2).join('.')")
+          if [ "$EVENT" = pull_request ]; then
+            # Pre-release of the version the merge would publish.
+            count=$(( $(git rev-list --count HEAD^1) + 1 ))
+            version="$base.$count-pr.$PR_NUMBER"
+          else
+            count=$(git rev-list --count HEAD)
+            version="$base.$count"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version: $version" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: docker/setup-buildx-action@v3
 
@@ -40,12 +61,14 @@ jobs:
           images: ghcr.io/${{ github.repository }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=${{ steps.version.outputs.version }}
             type=semver,pattern={{version}}
             type=sha,format=short
 
       - uses: docker/build-push-action@v6
         with:
           context: .
+          build-args: APP_VERSION=${{ steps.version.outputs.version }}
           platforms: linux/amd64
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
