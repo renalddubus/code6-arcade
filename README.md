@@ -100,6 +100,37 @@ npm run build && npm run e2e   # end-to-end tests (Playwright, Chromium)
 
 Migrations live in [`src/server/migrations.ts`](src/server/migrations.ts) and run at start-up.
 
+## Deployment
+
+Every push to `main` publishes a Docker image to
+[`ghcr.io/renalddubus/code6-arcade`](https://github.com/renalddubus/code6-arcade/pkgs/container/code6-arcade)
+(`latest`, short SHA, and `X.Y.Z` for `vX.Y.Z` tags). The image runs the Next.js standalone server
+as an unprivileged user, keeps SQLite in the `/data` volume, and reports its health on
+`/api/health`.
+
+[`deploy/compose.yaml`](deploy/compose.yaml) is a ready-to-use example: the container listens on
+3000 and is published on host port **10000**, behind Cloudflare.
+
+```sh
+cp deploy/compose.yaml compose.yaml
+cp .env.example .env        # set the real Turnstile keys
+docker compose pull && docker compose up -d
+```
+
+A new game ships every Monday: merge, wait for the image, then `docker compose pull && docker
+compose up -d`. The game's `releaseDate` makes it the game of the week from that day, with no
+configuration change. Expose the port to Cloudflare only: the app reads the client IP from
+`cf-connecting-ip` for rate limiting.
+
+To back up the scores, do not copy `arcade.sqlite` alone: the database runs in WAL mode and recent
+writes may still sit in `arcade.sqlite-wal`. Use SQLite's online backup, built into Node:
+
+```sh
+docker compose exec arcade node -e "const s = require('node:sqlite'); \
+  s.backup(new s.DatabaseSync('/data/arcade.sqlite'), '/data/backup.sqlite')"
+docker compose cp arcade:/data/backup.sqlite ./arcade-$(date +%F).sqlite
+```
+
 ## Tech
 
 Next.js 16 (standalone output) · React 19 · TypeScript · Canvas 2D · SQLite (`node:sqlite`) ·
