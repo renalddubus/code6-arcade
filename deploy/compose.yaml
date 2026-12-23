@@ -1,0 +1,34 @@
+# Example Docker Compose file for atrox-docker.
+#
+#   cp deploy/compose.yaml compose.yaml
+#   cp .env.example .env      # then set the real Turnstile keys
+#   docker compose pull && docker compose up -d
+#
+# Port 10000 is the block reserved for code6-arcade (10000-10009) on the host.
+# Expose it only to Cloudflare: the app trusts the cf-connecting-ip header for
+# rate limiting, which anyone reaching the port directly could forge.
+
+services:
+  arcade:
+    image: ghcr.io/renalddubus/code6-arcade:latest
+    restart: unless-stopped
+    ports:
+      # Host 10000 -> container 3000. Use "127.0.0.1:10000:3000" when Cloudflare
+      # reaches the host through a tunnel or a local reverse proxy.
+      - "10000:3000"
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATA_DIR: /data
+    volumes:
+      - arcade-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  arcade-data:
