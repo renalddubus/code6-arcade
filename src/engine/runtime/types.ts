@@ -1,7 +1,7 @@
 import type { GameEvent, GameSim } from "../sim/types";
 import type { SoundName } from "./audio";
 
-export type Phase = "loading" | "ready" | "playing" | "paused" | "over";
+export type Phase = "loading" | "error" | "ready" | "playing" | "paused" | "over";
 
 export interface RenderFrame {
   /** Simulation ticks elapsed in the current game. */

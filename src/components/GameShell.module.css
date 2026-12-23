@@ -52,6 +52,12 @@
   animation: blink 1.6s ease-in-out infinite;
 }
 
+.error {
+  margin: 0;
+  color: var(--text);
+  text-shadow: 0 2px 8px #000;
+}
+
 .card {
   display: grid;
   gap: 0.4rem;
