@@ -162,40 +162,42 @@ export function GameShell({ slug, title, turnstileSiteKey, initialStats, ranked 
 
   return (
     <div className={styles.shell} data-phase={phase}>
-      <div
-        ref={surfaceRef}
-        className={styles.surface}
-        role="application"
-        aria-label={`${title}. ${t.controls}`}
-        data-testid="game-surface"
-      >
-        <canvas ref={canvasRef} className={styles.canvas} />
-        <div className={styles.overlay} aria-live="polite">
-          {phase === "loading" && <p className={styles.prompt}>{t.loading}</p>}
-          {phase === "error" && (
-            <p className={styles.error} role="alert">
-              {t.loadFailed}
-            </p>
-          )}
-          {phase === "ready" && <p className={styles.prompt}>{t.pressToStart}</p>}
-          {phase === "paused" && <p className={styles.prompt}>{t.paused}</p>}
-          {phase === "over" && result && (
-            <div className={styles.card}>
-              <p className={styles.over}>{t.gameOver}</p>
-              <p className={styles.score}>
-                {t.score} <strong data-testid="final-score">{result.score}</strong>
+      <div className={styles.bezel}>
+        <div
+          ref={surfaceRef}
+          className={styles.surface}
+          role="application"
+          aria-label={`${title}. ${t.controls}`}
+          data-testid="game-surface"
+        >
+          <canvas ref={canvasRef} className={styles.canvas} />
+          <div className={styles.overlay} aria-live="polite">
+            {phase === "loading" && <p className={styles.prompt}>{t.loading}</p>}
+            {phase === "error" && (
+              <p className={styles.error} role="alert">
+                {t.loadFailed}
               </p>
-              {newBest && <p className={styles.newBest}>{t.newBest}</p>}
-              <p className={styles.status} data-testid="submission" data-status={submission.status}>
-                {submission.status === "checking" && t.checking}
-                {submission.status === "unranked" && t.unranked}
-                {submission.status === "closed" && t.closed}
-                {submission.status === "recorded" && (submission.record ? t.worldRecord : t.recorded)}
-                {submission.status === "rejected" && format(t.rejected, { reason: submission.reason })}
-              </p>
-              <p className={styles.prompt}>{t.pressToRetry}</p>
-            </div>
-          )}
+            )}
+            {phase === "ready" && <p className={styles.prompt}>{t.pressToStart}</p>}
+            {phase === "paused" && <p className={styles.prompt}>{t.paused}</p>}
+            {phase === "over" && result && (
+              <div className={styles.card}>
+                <p className={styles.over}>{t.gameOver}</p>
+                <p className={styles.score}>
+                  {t.score} <strong data-testid="final-score">{result.score}</strong>
+                </p>
+                {newBest && <p className={styles.newBest}>{t.newBest}</p>}
+                <p className={styles.status} data-testid="submission" data-status={submission.status}>
+                  {submission.status === "checking" && t.checking}
+                  {submission.status === "unranked" && t.unranked}
+                  {submission.status === "closed" && t.closed}
+                  {submission.status === "recorded" && (submission.record ? t.worldRecord : t.recorded)}
+                  {submission.status === "rejected" && format(t.rejected, { reason: submission.reason })}
+                </p>
+                <p className={styles.prompt}>{t.pressToRetry}</p>
+              </div>
+            )}
+          </div>
         </div>
       </div>
       <div className={styles.toolbar}>
@@ -213,15 +215,8 @@ export function GameShell({ slug, title, turnstileSiteKey, initialStats, ranked 
             <dd data-testid="best-score">{best ?? "—"}</dd>
           </div>
         </dl>
-        <button
-          type="button"
-          className={styles.mute}
-          onClick={toggleMute}
-          aria-pressed={muted}
-          aria-label={muted ? t.unmute : t.mute}
-          title={muted ? t.unmute : t.mute}
-        >
-          {muted ? "🔇" : "🔊"}
+        <button type="button" className={styles.mute} onClick={toggleMute} aria-pressed={muted}>
+          {muted ? t.unmute : t.mute}
         </button>
       </div>
       <div ref={turnstileRef} className={styles.turnstile} />

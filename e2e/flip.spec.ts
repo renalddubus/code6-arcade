@@ -5,11 +5,11 @@ test.describe("desktop", () => {
 
   test("home explains the concept and opens the game of the week", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1, name: /a new game every week/i })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /a new game every monday/i })).toBeVisible();
     await page.getByRole("link", { name: /play flip/i }).click();
     await expect(page).toHaveURL(/\/flip$/);
     await expect(page.getByRole("heading", { name: /flip/i })).toBeVisible();
-    await expect(page.getByText(/now playing/i)).toBeVisible();
+    await expect(page.getByText(/this week/i)).toBeVisible();
     await expect(page.getByTestId("world-best")).toBeVisible();
     await expect(page.getByTestId("games-played")).toBeVisible();
   });

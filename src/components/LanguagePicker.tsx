@@ -1,6 +1,6 @@
 "use client";
 
-import { isLocale, localeNames, locales } from "@/i18n";
+import { localeNames, locales } from "@/i18n";
 import { useI18n } from "@/i18n/client";
 import styles from "@/app/page.module.css";
 
@@ -8,21 +8,20 @@ import styles from "@/app/page.module.css";
 export function LanguagePicker() {
   const { locale, t, setLocale } = useI18n();
   return (
-    <select
-      className={styles.language}
-      value={locale}
-      aria-label={t.site.language}
-      title={t.site.language}
-      data-testid="language"
-      onChange={(event) => {
-        if (isLocale(event.target.value)) setLocale(event.target.value);
-      }}
-    >
+    <div role="group" aria-label={t.site.language} className={styles.picker} data-testid="language">
       {locales.map((code) => (
-        <option key={code} value={code} lang={code}>
-          {localeNames[code]}
-        </option>
+        <button
+          key={code}
+          type="button"
+          lang={code}
+          title={localeNames[code]}
+          aria-label={`${localeNames[code]} (${code.toUpperCase()})`}
+          aria-pressed={code === locale}
+          onClick={() => setLocale(code)}
+        >
+          {code}
+        </button>
       ))}
-    </select>
+    </div>
   );
 }
