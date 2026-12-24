@@ -12,7 +12,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Pages are rendered in the browser's language: caches must key on it.
+      { source: "/((?!api/|_next/).*)", headers: [{ key: "Vary", value: "Accept-Language" }] },
+    ];
   },
 };
 

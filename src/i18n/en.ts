@@ -6,6 +6,7 @@ export const en = {
     description: "A new one-button arcade game every week. Play with Space, a click or a tap.",
     source: "Source code",
     privacy: "Privacy",
+    language: "Language",
   },
   home: {
     title: "One button. A new game every week.",
@@ -43,6 +44,13 @@ export const en = {
     rejected: "This score could not be recorded ({reason}).",
     stats: "{best} best · {played} games",
   },
+  /** Per game, by slug: every registered game needs an entry in every language. */
+  games: {
+    flip: {
+      tagline: "Gravity is a suggestion.",
+      howTo: "Press to flip gravity and slip between the blocks: one point per bar, two for a gate.",
+    },
+  },
   notFound: {
     title: "Nothing here",
     back: "Back to the home page",
@@ -51,7 +59,7 @@ export const en = {
     title: "Privacy",
     body: [
       "No account, no name, no tracking cookie.",
-      "Your best score and your sound setting are stored only on this device (localStorage).",
+      "Your best score, your sound setting and your language are stored only on this device (localStorage).",
       "When a game ends, the server replays it from your button presses and records the score anonymously, with no link to you.",
       "Cloudflare Turnstile checks that a human is playing before a score is recorded. Cloudflare's privacy policy applies to that check.",
       "Your IP address is used only in memory to limit abuse, in hashed form, and is never stored.",

@@ -3,12 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { GameRunner, readStorage, writeStorage, type GameResult, type Phase } from "@/engine/runtime";
 import { clientGames } from "@/games/client-registry";
-import { format, getMessages } from "@/i18n";
+import { format } from "@/i18n";
+import { useI18n } from "@/i18n/client";
 import { mergeStats, SessionPool, submitRun, type Session, type Stats } from "@/lib/arcade-client";
 import { TurnstileWidget } from "@/lib/turnstile";
 import styles from "./GameShell.module.css";
-
-const t = getMessages().game;
 
 type Submission =
   | { status: "idle" | "checking" | "unranked" | "closed" }
@@ -36,6 +35,7 @@ export interface GameShellProps {
 }
 
 export function GameShell({ slug, title, turnstileSiteKey, initialStats, ranked }: GameShellProps) {
+  const t = useI18n().t.game;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const turnstileRef = useRef<HTMLDivElement>(null);
