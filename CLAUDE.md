@@ -49,6 +49,8 @@ and `mcr.microsoft.com/playwright:v1.66.1-noble` for end-to-end tests.
 - `src/components/` — React components; `src/i18n/` — UI messages.
 - `Dockerfile`, `deploy/compose.yaml` — image and example deployment (host port 10000; the
   project's port block is 10000-10009, 10009 is for previews on the kami VM).
+- `docs/deployment.md` — operations: versions, weekly release, backups. The README stays short and
+  non-technical; no screenshot of a single game (the game of the week changes).
 - `tests/` — Vitest tests and helpers (`determinism.ts`, `bot.ts`); `e2e/` — Playwright.
 
 ## Conventions
