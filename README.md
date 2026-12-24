@@ -40,21 +40,6 @@ npm run build && npm run e2e   # end-to-end tests (Playwright, Chromium)
 
 Configuration is described in [`.env.example`](.env.example).
 
-## Deployment
-
-Every push to `main` publishes a Docker image to
-[`ghcr.io/renalddubus/code6-arcade`](https://github.com/renalddubus/code6-arcade/pkgs/container/code6-arcade).
-[`deploy/compose.yaml`](deploy/compose.yaml) is a ready-to-use example (host port **10000**,
-behind Cloudflare):
-
-```sh
-cp deploy/compose.yaml compose.yaml
-cp .env.example .env        # set the real Turnstile keys
-docker compose pull && docker compose up -d
-```
-
-Versions, weekly releases and backups: [`docs/deployment.md`](docs/deployment.md).
-
 ## Tech
 
 Next.js 16 · React 19 · TypeScript · Canvas 2D · SQLite (`node:sqlite`) · Cloudflare Turnstile ·
