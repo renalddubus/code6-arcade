@@ -2,11 +2,8 @@
 export interface GameMeta {
   /** URL slug: the game is served at /<slug>. Lowercase letters, digits and dashes. */
   slug: string;
+  /** Proper name, not translated. The tagline and how-to live in the i18n catalogs (`games`). */
   title: string;
-  /** One sentence shown under the title. */
-  tagline: string;
-  /** How to play, in one sentence. */
-  howTo: string;
   /** Monday the game becomes the game of the week, as YYYY-MM-DD (UTC). */
   releaseDate: string;
   /**

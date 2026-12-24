@@ -7,8 +7,6 @@ import { format } from "@/i18n";
 const game = (slug: string, releaseDate: string): GameMeta => ({
   slug,
   title: slug,
-  tagline: "",
-  howTo: "",
   releaseDate,
   accent: "#fff",
 });
