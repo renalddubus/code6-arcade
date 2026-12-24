@@ -51,3 +51,13 @@ export function featuredGame(
   const forced = override ? games.find((game) => game.slug === override) : undefined;
   return forced ?? releasedGames(games, now).find((game) => isCurrent(game, now));
 }
+
+/** Issue number of a game: 1 for the first game released, 2 for the next, and so on. */
+export function gameNumber(games: readonly GameMeta[], game: GameMeta): number {
+  return games.filter((other) => other.releaseDate < game.releaseDate).length + 1;
+}
+
+/** Issue number written with two digits at least ("01"), as printed on the site. */
+export function issueLabel(games: readonly GameMeta[], game: GameMeta): string {
+  return String(gameNumber(games, game)).padStart(2, "0");
+}
