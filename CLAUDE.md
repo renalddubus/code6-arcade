@@ -39,6 +39,9 @@ and `mcr.microsoft.com/playwright:v1.66.1-noble` for end-to-end tests.
 - `src/games/<slug>/` — one folder per game: `meta.ts`, `sim.ts`, `render.ts`, `client.ts`.
 - `src/games/registry.ts` and `client-registry.ts` — the list of games.
 - `src/app/` — pages and API routes (`api/games/[game]/sessions|runs|stats`).
+  Site icons use Next.js file conventions: `icon.svg` is the source; `favicon.ico` (16, 32 and
+  48 px) and `apple-icon.png` (180 px, opaque) are rendered from it, e.g. with `rsvg-convert` and
+  ImageMagick in a throwaway container. Regenerate both when the SVG changes.
 - `src/server/` — server only: SQLite (`db.ts`, `migrations.ts`), replay and leaderboard
   (`arcade.ts`), Turnstile, rate limiting, config.
 - `src/lib/` — browser clients for the API and Turnstile.
