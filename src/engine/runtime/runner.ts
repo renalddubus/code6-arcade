@@ -28,6 +28,7 @@ export class GameRunner<S> {
   private readonly loop: FixedStepLoop;
   private readonly unbind: () => void;
   private readonly motionQuery: MediaQueryList | null;
+  private readonly fontFamily: string;
   private readonly resizeObserver: ResizeObserver | null;
   private readonly createdAt = performance.now();
 
@@ -49,6 +50,10 @@ export class GameRunner<S> {
     this.loop = new FixedStepLoop(this.onTick, this.onRender);
     this.unbind = bindOneButton(options.surface, this.press);
     this.motionQuery = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)") ?? null;
+    this.fontFamily = getComputedStyle(options.canvas).fontFamily || "sans-serif";
+    // Text on the canvas uses the page's web font: draw again once it is loaded,
+    // even while the loop is idle (title screen, game over).
+    void document.fonts?.ready.then(this.onFontsReady);
     this.resizeObserver =
       typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => this.renderNow());
     this.resizeObserver?.observe(options.canvas);
@@ -191,8 +196,13 @@ export class GameRunner<S> {
       phase: this.phaseValue,
       reducedMotion: this.motionQuery?.matches ?? false,
       time: now - this.createdAt,
+      fontFamily: this.fontFamily,
     });
     ctx.restore();
+  };
+
+  private onFontsReady = (): void => {
+    if (!this.destroyed && !this.loop.isRunning) this.renderNow();
   };
 
   private renderNow(): void {
