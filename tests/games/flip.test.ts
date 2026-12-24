@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { replay } from "@/engine/sim";
-import { flipSim, Kind } from "@/games/flip/sim";
+import { barCount, flipSim, Kind, type FlipState } from "@/games/flip/sim";
 import { botPlay } from "../helpers/bot";
 import { expectIntegerState, playScripted } from "../helpers/determinism";
 
@@ -74,10 +74,53 @@ describe("flip simulation", () => {
     }
   });
 
-  it("introduces gates only after a few points", () => {
+  it("scores one point per bar: a block is worth 1, a gate 2", () => {
+    const played = botPlay(flipSim, 42, 6000);
+    // Replay the bot's presses, adding the bars of each obstacle as it is passed.
+    const state: FlipState = flipSim.init(42);
+    const presses = new Set(played.presses);
+    let expected = 0;
+    let gates = 0;
+    for (let t = 0; !flipSim.isOver(state) && t < 6000; t++) {
+      const before = state.obstacles.filter((o) => !o.passed);
+      flipSim.step(state, presses.has(t), () => {});
+      for (const obstacle of before) {
+        if (obstacle.passed) {
+          expected += barCount(obstacle);
+          if (obstacle.kind === Kind.Gate) gates++;
+        }
+      }
+    }
+    expect(gates).toBeGreaterThan(0);
+    expect(state.score).toBe(expected);
+    expect(state.score).toBe(state.cleared + gates);
+  });
+
+  it("counts bars per obstacle kind", () => {
+    expect(barCount({ x: 0, kind: Kind.Low, top: 0, bottom: 100, passed: 0 })).toBe(1);
+    expect(barCount({ x: 0, kind: Kind.High, top: 100, bottom: 0, passed: 0 })).toBe(1);
+    expect(barCount({ x: 0, kind: Kind.Gate, top: 100, bottom: 100, passed: 0 })).toBe(2);
+  });
+
+  it("matches a recorded reference game played by the bot", () => {
+    // Golden values for a long game with gates: see the reference game above.
+    const played = botPlay(flipSim, 0xf11b, 6000);
+    const { rng, cleared, flips } = played.state;
+    expect({ score: played.score, ticks: played.ticks, cleared, rng, flips }).toMatchInlineSnapshot(`
+      {
+        "cleared": 82,
+        "flips": 58,
+        "rng": 2305275612,
+        "score": 128,
+        "ticks": 6000,
+      }
+    `);
+  });
+
+  it("introduces gates only after a few obstacles", () => {
     const state = flipSim.init(3);
     let sawGateEarly = false;
-    for (let t = 0; t < 4000 && state.score < 4; t++) {
+    for (let t = 0; t < 4000 && state.cleared < 4; t++) {
       flipSim.step(state, false, () => {});
       state.dead = 0;
       if (state.obstacles.some((o) => o.kind === Kind.Gate)) sawGateEarly = true;

@@ -69,6 +69,9 @@ export interface FlipState {
   /** Distance left before the next obstacle spawns. */
   spawnIn: number;
   obstacles: Obstacle[];
+  /** Obstacles passed: drives the difficulty. */
+  cleared: number;
+  /** One point per bar passed: a block is one bar, a gate two. */
   score: number;
   flips: number;
   /** Tick of the last flip, for the renderer's squash effect. */
@@ -77,9 +80,9 @@ export interface FlipState {
 }
 
 function spawn(state: FlipState): void {
-  const gatesAllowed = state.score >= 4;
-  // Gates become more frequent as the score rises, up to one in two.
-  const gateChance = gatesAllowed ? Math.min(50, 15 + state.score * 2) : 0;
+  const gatesAllowed = state.cleared >= 4;
+  // Gates become more frequent as obstacles are passed, up to one in two.
+  const gateChance = gatesAllowed ? Math.min(50, 15 + state.cleared * 2) : 0;
   let obstacle: Obstacle;
   if (randomChance(state, gateChance, 100)) {
     const gapTop = randomInt(state, TOP + fx(20), fx(WORLD_HEIGHT - 20) - BOTTOM_RAIL - GATE_GAP);
@@ -104,14 +107,20 @@ function spawn(state: FlipState): void {
   state.obstacles.push(obstacle);
 
   // Spacing is measured in ticks, so there is always time for a full flip
-  // whatever the speed; it shrinks a little as the score rises.
-  const ticks = randomInt(state, 62, 96) - Math.min(14, state.score);
+  // whatever the speed; it shrinks a little as obstacles are passed.
+  const ticks = randomInt(state, 62, 96) - Math.min(14, state.cleared);
   state.spawnIn = ticks * state.speed + OBSTACLE_WIDTH;
+}
+
+/** Number of bars (pillars) of an obstacle: 1 for a block, 2 for a gate. */
+export function barCount(obstacle: Obstacle): number {
+  return (obstacle.top > 0 ? 1 : 0) + (obstacle.bottom > 0 ? 1 : 0);
 }
 
 export const flipSim: GameSim<FlipState> = {
   slug: "flip",
-  version: 1,
+  // 2: an obstacle scores one point per bar (a gate is worth two).
+  version: 2,
   // 15 minutes.
   maxTicks: 60 * 60 * 15,
 
@@ -126,6 +135,7 @@ export const flipSim: GameSim<FlipState> = {
       distance: 0,
       spawnIn: FIRST_SPAWN,
       obstacles: [],
+      cleared: 0,
       score: 0,
       flips: 0,
       lastFlip: -1000,
@@ -191,7 +201,8 @@ export const flipSim: GameSim<FlipState> = {
       }
       if (!obstacle.passed && obstacle.x + OBSTACLE_WIDTH < px) {
         obstacle.passed = 1;
-        state.score++;
+        state.cleared++;
+        state.score += barCount(obstacle);
         emit("point");
       }
     }
