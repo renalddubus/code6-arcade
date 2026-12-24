@@ -2,16 +2,16 @@
 export const en = {
   site: {
     name: "code6 arcade",
-    tagline: "A new one-button arcade game every week.",
-    description: "A new one-button arcade game every week. Play with Space, a click or a tap.",
+    tagline: "One-button games. A new one every Monday.",
+    description: "One-button arcade games, a new one every Monday. Play with Space, a click or a tap.",
     source: "Source code",
     privacy: "Privacy",
     language: "Language",
   },
   home: {
-    title: "One button. A new game every week.",
+    title: "One button. A new game every Monday.",
     intro:
-      "Every Monday, a new arcade game you play with a single button: Space, a click or a tap. Beat the world best before the next one arrives.",
+      "Space, a click or a tap: that is the whole controller. Each game's leaderboard stays open for a week, then freezes; every game stays playable.",
     play: "Play {title}",
     comingSoon: "The next game is on its way. Come back soon.",
     allGames: "All games",
@@ -30,7 +30,9 @@ export const en = {
     unmute: "Turn sound on",
     controls: "One button: Space, a click or a tap.",
     moreGames: "More games",
-    thisWeek: "Now playing",
+    thisWeek: "This week",
+    number: "Game {number}",
+    closes: "Leaderboard closes on {date}.",
     frozen: "Leaderboard frozen since {date}: you can still play, unranked.",
     closed: "Leaderboard frozen: this score is not ranked.",
     releasedOn: "Released {date}",
@@ -47,7 +49,7 @@ export const en = {
   /** Per game, by slug: every registered game needs an entry in every language. */
   games: {
     flip: {
-      tagline: "Gravity is a suggestion.",
+      tagline: "One press, and gravity switches sides.",
       howTo: "Press to flip gravity and slip between the blocks: one point per bar, two for a gate.",
     },
   },
