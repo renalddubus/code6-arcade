@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { getMessages } from "@/i18n";
 import { I18nProvider } from "@/i18n/client";
 import { requestLocale } from "@/i18n/server";
+import { jetbrainsMono, silkscreen } from "./fonts";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,14 +21,14 @@ export const viewport: Viewport = {
   initialScale: 1,
   // Pages stay zoomable; double-tap zoom is suppressed only on the game surface (touch-action).
   viewportFit: "cover",
-  themeColor: "#0b0d17",
+  themeColor: "#000000",
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // The server renders in the browser's language; a language chosen on the device is applied by I18nProvider.
   const locale = await requestLocale();
   return (
-    <html lang={locale}>
+    <html lang={locale} className={`${silkscreen.variable} ${jetbrainsMono.variable}`}>
       <body>
         <I18nProvider initial={locale}>{children}</I18nProvider>
       </body>
