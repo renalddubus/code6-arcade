@@ -13,6 +13,8 @@ import { playScripted } from "../helpers/determinism";
 // Cloudflare's official test secrets: "1x…" always passes, "2x…" always fails.
 const PASS_SECRET = "1x0000000000000000000000000000000AA";
 const FAIL_SECRET = "2x0000000000000000000000000000000AA";
+/** While Flip's leaderboard is open (it closes on 2027-01-04). */
+const NOW = new Date("2026-12-28T12:00:00Z");
 
 let dataDir: string;
 
@@ -26,11 +28,11 @@ beforeAll(() => {
     return Response.json({ success: secret === PASS_SECRET });
   });
   vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date("2027-01-04T12:00:00Z"));
+  vi.setSystemTime(NOW);
 });
 
 afterEach(() => {
-  vi.setSystemTime(new Date("2027-01-04T12:00:00Z"));
+  vi.setSystemTime(NOW);
 });
 
 afterAll(() => {
@@ -82,6 +84,18 @@ describe("API", () => {
     const stats = await getStatsRoute(new Request("http://localhost/api/games/flip/stats"), params("flip"));
     expect(await stats.json()).toEqual({ best: played.score, gamesPlayed: 1 });
     expect(fs.existsSync(path.join(dataDir, "arcade.sqlite"))).toBe(true);
+  });
+
+  it("keeps a past game playable but unranked once its leaderboard is frozen", async () => {
+    const { body } = await startSession();
+    vi.setSystemTime(new Date("2027-01-04T00:00:30Z"));
+    const run = await postRun(
+      post("/api/games/flip/runs", { token: body.token, presses: [], turnstile: "t" }),
+      params("flip"),
+    );
+    expect(run.status).toBe(410);
+    expect(await run.json()).toMatchObject({ error: "leaderboard-closed" });
+    expect((await startSession()).response.status).toBe(410);
   });
 
   it("answers 404 for unknown games", async () => {

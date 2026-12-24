@@ -4,8 +4,8 @@ import { GameList } from "@/components/GameList";
 import { GameShell } from "@/components/GameShell";
 import { SiteFrame } from "@/components/SiteFrame";
 import { findGame, games } from "@/games/registry";
-import { featuredGame, releasedGames } from "@/games/schedule";
-import { getMessages } from "@/i18n";
+import { closingDay, featuredGame, isCurrent, releasedGames, utcDay } from "@/games/schedule";
+import { format, getMessages } from "@/i18n";
 import { getStats } from "@/server/arcade";
 import { arcade } from "@/server/app";
 import { readConfig } from "@/server/config";
@@ -29,7 +29,10 @@ export default async function GamePage({ params }: { params: Params }) {
   if (!game) notFound();
 
   const now = new Date();
-  const isFeatured = featuredGame(games, now, process.env.FEATURED_GAME)?.slug === game.slug;
+  const override = process.env.FEATURED_GAME;
+  const isFeatured = featuredGame(games, now, override)?.slug === game.slug;
+  const ranked = isCurrent(game, now, override);
+  const released = game.releaseDate <= utcDay(now);
   const others = releasedGames(games, now).filter((other) => other.slug !== game.slug);
   const { db } = arcade();
   const otherStats = Object.fromEntries(others.map((other) => [other.slug, getStats(db, other.slug)]));
@@ -44,12 +47,18 @@ export default async function GamePage({ params }: { params: Params }) {
         <p className={styles.tagline}>
           {game.tagline} {game.howTo}
         </p>
+        {!ranked && released && (
+          <p className={styles.tagline} data-testid="frozen">
+            {format(t.frozen, { date: closingDay(game) })}
+          </p>
+        )}
       </section>
       <GameShell
         slug={game.slug}
         title={game.title}
         turnstileSiteKey={readConfig().turnstileSiteKey}
         initialStats={getStats(db, game.slug)}
+        ranked={ranked}
       />
       {others.length > 0 && (
         <section className={styles.section}>

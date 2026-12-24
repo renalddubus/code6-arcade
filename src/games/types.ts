@@ -9,6 +9,11 @@ export interface GameMeta {
   howTo: string;
   /** Monday the game becomes the game of the week, as YYYY-MM-DD (UTC). */
   releaseDate: string;
+  /**
+   * First day (YYYY-MM-DD, UTC) the leaderboard is frozen. Defaults to one week
+   * after `releaseDate`. The game stays playable afterwards, unranked.
+   */
+  closesOn?: string;
   /** Accent colour used by the page. */
   accent: string;
 }

@@ -3,10 +3,13 @@ import { expect, test } from "@playwright/test";
 test.describe("desktop", () => {
   test.skip(({ isMobile }) => isMobile);
 
-  test("home redirects to the game of the week", async ({ page }) => {
+  test("home explains the concept and opens the game of the week", async ({ page }) => {
     await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: /a new game every week/i })).toBeVisible();
+    await page.getByRole("link", { name: /play flip/i }).click();
     await expect(page).toHaveURL(/\/flip$/);
     await expect(page.getByRole("heading", { name: /flip/i })).toBeVisible();
+    await expect(page.getByText(/now playing/i)).toBeVisible();
     await expect(page.getByTestId("world-best")).toBeVisible();
     await expect(page.getByTestId("games-played")).toBeVisible();
   });

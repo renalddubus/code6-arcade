@@ -9,6 +9,8 @@ export interface ArcadeDeps {
   db: Database;
   sims: Readonly<Record<string, AnyGameSim>>;
   now: () => number;
+  /** True while the game's leaderboard is open (see isCurrent in @/games/schedule). */
+  isRanked: (game: string, now: number) => boolean;
   verifyTurnstile: TurnstileVerifier;
   sessionLimiter: RateLimiter;
   runLimiter: RateLimiter;
@@ -17,6 +19,7 @@ export interface ArcadeDeps {
 export type ArcadeError =
   | "unknown-game"
   | "rate-limited"
+  | "leaderboard-closed"
   | "bad-request"
   | "captcha-failed"
   | "invalid-token"
@@ -28,6 +31,7 @@ export type ArcadeError =
 const STATUS: Record<ArcadeError, number> = {
   "unknown-game": 404,
   "rate-limited": 429,
+  "leaderboard-closed": 410,
   "bad-request": 400,
   "captcha-failed": 403,
   "invalid-token": 403,
@@ -72,6 +76,7 @@ export function createSession(deps: ArcadeDeps, game: string, ip: string): NewSe
   const sim = deps.sims[game];
   if (!sim) return fail("unknown-game");
   const now = deps.now();
+  if (!deps.isRanked(game, now)) return fail("leaderboard-closed");
   if (!deps.sessionLimiter.hit(ip, now)) return fail("rate-limited");
 
   const token = randomBytes(24).toString("base64url");
@@ -111,6 +116,8 @@ export async function submitRun(
 ): Promise<RunResult | Failure> {
   const sim = deps.sims[game];
   if (!sim) return fail("unknown-game");
+  // Frozen leaderboard: a game finished after closing time is not recorded.
+  if (!deps.isRanked(game, deps.now())) return fail("leaderboard-closed");
   if (!deps.runLimiter.hit(ip, deps.now())) return fail("rate-limited");
   const input = parseRunBody(body);
   if (!input) return fail("bad-request");

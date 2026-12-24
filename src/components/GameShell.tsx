@@ -11,7 +11,7 @@ import styles from "./GameShell.module.css";
 const t = getMessages().game;
 
 type Submission =
-  | { status: "idle" | "checking" | "unranked" }
+  | { status: "idle" | "checking" | "unranked" | "closed" }
   | { status: "recorded"; record: boolean }
   | { status: "rejected"; reason: string };
 
@@ -31,9 +31,11 @@ export interface GameShellProps {
   /** Public Turnstile site key; without it, scores are sent without a Turnstile token. */
   turnstileSiteKey?: string | undefined;
   initialStats: Stats;
+  /** False once the leaderboard is frozen: games are played locally and not submitted. */
+  ranked: boolean;
 }
 
-export function GameShell({ slug, title, turnstileSiteKey, initialStats }: GameShellProps) {
+export function GameShell({ slug, title, turnstileSiteKey, initialStats, ranked }: GameShellProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const turnstileRef = useRef<HTMLDivElement>(null);
@@ -53,9 +55,9 @@ export function GameShell({ slug, title, turnstileSiteKey, initialStats }: GameS
     if (!canvas || !surface || !load) return;
 
     let cancelled = false;
-    const pool = new SessionPool(slug);
+    const pool = ranked ? new SessionPool(slug) : null;
     const widget =
-      turnstileSiteKey && turnstileRef.current
+      ranked && turnstileSiteKey && turnstileRef.current
         ? new TurnstileWidget(turnstileRef.current, turnstileSiteKey)
         : null;
     let session: Session | null = null;
@@ -65,6 +67,10 @@ export function GameShell({ slug, title, turnstileSiteKey, initialStats }: GameS
     const submit = async (finished: GameResult, played: Session | null) => {
       const mine = generation;
       const current = () => !cancelled && mine === generation;
+      if (!ranked) {
+        setSubmission({ status: "closed" });
+        return;
+      }
       if (!played) {
         setSubmission({ status: "unranked" });
         return;
@@ -86,12 +92,14 @@ export function GameShell({ slug, title, turnstileSiteKey, initialStats }: GameS
       if (!current()) return;
       if (response.ok) {
         setSubmission({ status: "recorded", record: response.record });
+      } else if (response.error === "leaderboard-closed") {
+        setSubmission({ status: "closed" });
       } else {
         setSubmission({ status: "rejected", reason: response.error });
       }
     };
 
-    pool.prefetch();
+    pool?.prefetch();
     load().then(
       (game) => {
         if (cancelled) return;
@@ -103,7 +111,7 @@ export function GameShell({ slug, title, turnstileSiteKey, initialStats }: GameS
           surface,
           game,
           newSeed: async () => {
-            session = await pool.take();
+            session = pool ? await pool.take() : null;
             return session?.seed ?? randomSeed();
           },
           onPhase: (next) => {
@@ -124,7 +132,7 @@ export function GameShell({ slug, title, turnstileSiteKey, initialStats }: GameS
             }
             const played = session;
             session = null;
-            pool.prefetch();
+            pool?.prefetch();
             void submit(finished, played);
           },
         });
@@ -144,7 +152,7 @@ export function GameShell({ slug, title, turnstileSiteKey, initialStats }: GameS
       runnerRef.current = null;
       widget?.destroy();
     };
-  }, [slug, turnstileSiteKey]);
+  }, [slug, turnstileSiteKey, ranked]);
 
   const toggleMute = () => {
     const next = !muted;
@@ -181,6 +189,7 @@ export function GameShell({ slug, title, turnstileSiteKey, initialStats }: GameS
               <p className={styles.status} data-testid="submission" data-status={submission.status}>
                 {submission.status === "checking" && t.checking}
                 {submission.status === "unranked" && t.unranked}
+                {submission.status === "closed" && t.closed}
                 {submission.status === "recorded" && (submission.record ? t.worldRecord : t.recorded)}
                 {submission.status === "rejected" && format(t.rejected, { reason: submission.reason })}
               </p>

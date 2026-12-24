@@ -3,8 +3,9 @@
 ## Goal
 
 A new one-button arcade game every week, playable on desktop and mobile, served at
-https://arcade.code6.cloud. `/` redirects to the game of the week; every game keeps its own page
-(`/flip`, …) and stays playable. The repository is also a public showcase: keep the README polished.
+https://arcade.code6.cloud. `/` is a short home screen with a Play button to the game of the week; every game keeps
+its own page (`/flip`, …) and stays playable. A game's leaderboard is open from its `releaseDate`
+to its `closesOn` (one week by default), then frozen. The repository is also a public showcase: keep the README polished.
 
 ## Stack
 
