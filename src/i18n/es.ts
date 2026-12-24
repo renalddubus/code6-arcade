@@ -4,17 +4,17 @@ import type { Messages } from "./en";
 export const es: Messages = {
   site: {
     name: "code6 arcade",
-    tagline: "Un nuevo juego arcade de un botón cada semana.",
+    tagline: "Juegos de un botón. Uno nuevo cada lunes.",
     description:
-      "Un nuevo juego arcade de un botón cada semana. Juega con la barra espaciadora, un clic o un toque.",
+      "Juegos arcade de un botón, uno nuevo cada lunes. Juega con la barra espaciadora, un clic o un toque.",
     source: "Código fuente",
     privacy: "Privacidad",
     language: "Idioma",
   },
   home: {
-    title: "Un botón. Un juego nuevo cada semana.",
+    title: "Un botón. Un juego nuevo cada lunes.",
     intro:
-      "Cada lunes, un nuevo juego arcade que se juega con un solo botón: la barra espaciadora, un clic o un toque. Supera el récord mundial antes de que llegue el siguiente.",
+      "La barra espaciadora, un clic o un toque: ese es todo el mando. La clasificación de cada juego está abierta una semana y luego se congela; todos los juegos siguen siendo jugables.",
     play: "Jugar a {title}",
     comingSoon: "El próximo juego está en camino. Vuelve pronto.",
     allGames: "Todos los juegos",
@@ -33,7 +33,9 @@ export const es: Messages = {
     unmute: "Activar el sonido",
     controls: "Un solo botón: Espacio, un clic o un toque.",
     moreGames: "Más juegos",
-    thisWeek: "Ahora en juego",
+    thisWeek: "Esta semana",
+    number: "Juego {number}",
+    closes: "La clasificación cierra el {date}.",
     frozen: "Clasificación cerrada desde el {date}: puedes seguir jugando, sin clasificar.",
     closed: "Clasificación cerrada: esta puntuación no cuenta.",
     releasedOn: "Publicado el {date}",
@@ -49,7 +51,7 @@ export const es: Messages = {
   },
   games: {
     flip: {
-      tagline: "La gravedad es solo una sugerencia.",
+      tagline: "Una pulsación y la gravedad cambia de lado.",
       howTo:
         "Pulsa para invertir la gravedad y colarte entre los bloques: un punto por barra, dos por una puerta.",
     },

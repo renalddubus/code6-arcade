@@ -4,17 +4,17 @@ import type { Messages } from "./en";
 export const de: Messages = {
   site: {
     name: "code6 arcade",
-    tagline: "Jede Woche ein neues Ein-Knopf-Arcade-Spiel.",
+    tagline: "Ein-Knopf-Spiele. Jeden Montag ein neues.",
     description:
-      "Jede Woche ein neues Ein-Knopf-Arcade-Spiel. Gespielt wird mit der Leertaste, einem Klick oder einem Tippen.",
+      "Ein-Knopf-Arcade-Spiele, jeden Montag ein neues. Gespielt wird mit der Leertaste, einem Klick oder einem Tippen.",
     source: "Quellcode",
     privacy: "Datenschutz",
     language: "Sprache",
   },
   home: {
-    title: "Ein Knopf. Jede Woche ein neues Spiel.",
+    title: "Ein Knopf. Jeden Montag ein neues Spiel.",
     intro:
-      "Jeden Montag ein neues Arcade-Spiel, das du mit einem einzigen Knopf spielst: Leertaste, Klick oder Tippen. Knack den Weltrekord, bevor das nächste kommt.",
+      "Leertaste, Klick oder Tippen: Das ist der ganze Controller. Die Bestenliste jedes Spiels ist eine Woche lang offen und wird dann eingefroren; alle Spiele bleiben spielbar.",
     play: "{title} spielen",
     comingSoon: "Das nächste Spiel ist unterwegs. Schau bald wieder vorbei.",
     allGames: "Alle Spiele",
@@ -33,7 +33,9 @@ export const de: Messages = {
     unmute: "Ton an",
     controls: "Ein Knopf: Leertaste, Klick oder Tippen.",
     moreGames: "Weitere Spiele",
-    thisWeek: "Aktuell",
+    thisWeek: "Diese Woche",
+    number: "Spiel {number}",
+    closes: "Die Bestenliste schließt am {date}.",
     frozen: "Rangliste seit dem {date} eingefroren: Du kannst weiterspielen, ohne Wertung.",
     closed: "Rangliste eingefroren: Dieses Ergebnis wird nicht gewertet.",
     releasedOn: "Erschienen am {date}",
@@ -49,7 +51,7 @@ export const de: Messages = {
   },
   games: {
     flip: {
-      tagline: "Schwerkraft ist nur ein Vorschlag.",
+      tagline: "Ein Druck, und die Schwerkraft wechselt die Seite.",
       howTo:
         "Drücke, um die Schwerkraft umzukehren, und schlüpf zwischen den Blöcken hindurch: ein Punkt pro Balken, zwei für ein Tor.",
     },

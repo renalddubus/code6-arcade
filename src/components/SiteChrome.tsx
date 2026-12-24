@@ -17,21 +17,23 @@ export function SiteChrome({
 }) {
   const { t } = useI18n();
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <header className={styles.header}>
         <Link href="/" className={styles.brand}>
-          code6 <span>arcade</span>
+          {t.site.name}
         </Link>
-        <span className={styles.tagline}>{t.site.tagline}</span>
+        <p className={styles.tagline}>{t.site.tagline}</p>
         <LanguagePicker />
       </header>
-      {children}
+      <main className={styles.main}>{children}</main>
       <footer className={styles.footer}>
-        <a href={sourceUrl}>{t.site.source}</a>
-        <Link href="/privacy">{t.site.privacy}</Link>
-        <span>Apache-2.0</span>
-        <span data-testid="version">{version}</span>
+        <div className={styles.footerInner}>
+          <a href={sourceUrl}>{t.site.source}</a>
+          <Link href="/privacy">{t.site.privacy}</Link>
+          <span>Apache-2.0</span>
+          <span data-testid="version">{version}</span>
+        </div>
       </footer>
-    </main>
+    </div>
   );
 }

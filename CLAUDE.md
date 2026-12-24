@@ -73,6 +73,13 @@ and `mcr.microsoft.com/playwright:v1.66.1-noble` for end-to-end tests.
   how-tos are under `games.<slug>` in every catalog. The server renders in the `Accept-Language`
   locale (`requestLocale()`); text is rendered by client components with `useI18n()`, so a language
   picked on the device (localStorage, no cookie) applies without a reload.
+- Visual style: an arcade cabinet. Black screen, yellow marquee header, pink for the call to action
+  and danger, each game's `accent` (cyan for Flip) for its title and player. Flat colours, square
+  corners, hard offset shadows; no gradient, glow, rounded card or emoji. Fonts are self-hosted
+  with `next/font/local` (`src/app/fonts.ts`, OFL files in `src/app/fonts/`): Silkscreen for
+  titles, labels and numbers (regular weight for digits: its bold zero is hard to read),
+  JetBrains Mono for running text. Dark only. Game renderers get the page font in
+  `frame.fontFamily` and should draw with whole pixels.
 - Accessibility and comfort: Space, click and tap; pause when the tab is hidden; mute toggle;
   respect `prefers-reduced-motion` (no squash, trails or flashes).
 - Code, commits, PRs and docs in English. Branches `feat/…`, `fix/…`, `chore/…`; never commit on

@@ -11,6 +11,8 @@ export interface RenderFrame {
   reducedMotion: boolean;
   /** Milliseconds since the runner started, for purely cosmetic animation. */
   time: number;
+  /** CSS font family of the page, for text drawn on the canvas. */
+  fontFamily: string;
 }
 
 /** Draws a simulation state. Runs in the browser only, so it may use any API. */

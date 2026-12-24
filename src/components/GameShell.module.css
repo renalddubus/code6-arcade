@@ -1,23 +1,26 @@
 .shell {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1rem;
   width: 100%;
+}
+
+/* The bezel around the screen. */
+.bezel {
+  width: min(100%, calc((100dvh - 16rem) * 16 / 9 + 3rem));
+  min-width: min(100%, 280px);
+  margin-inline: auto;
+  padding: clamp(0.5rem, 2vw, 1.5rem);
+  background: var(--panel);
+  border: 4px solid var(--line);
 }
 
 .surface {
   position: relative;
-  /* Fit the 16:9 surface in the viewport, leaving room for the title and toolbar. */
-  width: min(100%, calc((100dvh - 15rem) * 16 / 9));
-  min-width: min(100%, 280px);
-  margin-inline: auto;
+  width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: 12px;
   overflow: hidden;
-  background: #05060b;
-  box-shadow:
-    0 0 0 1px var(--line),
-    0 20px 60px -20px var(--accent-glow);
+  background: #000;
   cursor: pointer;
   /* One-button game: no scrolling, no double-tap zoom, no text selection. */
   touch-action: none;
@@ -31,6 +34,8 @@
   display: block;
   width: 100%;
   height: 100%;
+  /* Read by the runner for text drawn on the canvas (the score). */
+  font-family: var(--font-display);
 }
 
 .overlay {
@@ -45,92 +50,133 @@
 
 .prompt {
   margin: 0;
-  font-size: clamp(0.85rem, 2.5vw, 1.1rem);
-  letter-spacing: 0.04em;
-  color: var(--text);
-  text-shadow: 0 2px 8px #000;
-  animation: blink 1.6s ease-in-out infinite;
+  padding: 0.35rem 0.75rem;
+  background: #000;
+  color: var(--marquee);
+  font-family: var(--font-display);
+  font-size: clamp(0.8rem, 2.2vw, 1.05rem);
+  text-transform: uppercase;
+  animation: blink 1.2s steps(1, end) infinite;
 }
 
 .error {
   margin: 0;
-  color: var(--text);
-  text-shadow: 0 2px 8px #000;
+  max-width: 40ch;
+  padding: 0.75rem 1rem;
+  background: #000;
+  border: 4px solid var(--hot);
 }
 
 .card {
   display: grid;
-  gap: 0.4rem;
-  padding: 1rem 1.5rem;
-  border-radius: 10px;
-  background: rgb(5 6 11 / 0.78);
-  box-shadow: 0 0 0 1px var(--line);
+  justify-items: center;
+  gap: 0.35rem;
+  min-width: min(100%, 18rem);
+  padding: 1rem 1.5rem 1.25rem;
+  background: #000;
+  border: 4px solid var(--line);
 }
 
 .over {
   margin: 0;
+  color: var(--hot);
+  font-family: var(--font-display);
   font-size: clamp(1.2rem, 4vw, 2rem);
   font-weight: 700;
-  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent);
 }
 
 .score {
   margin: 0;
-  font-size: 1.1rem;
+  display: grid;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  text-transform: uppercase;
 }
 
 .score strong {
-  font-size: 1.6rem;
-  margin-left: 0.3rem;
+  color: var(--fg);
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  /* Silkscreen's bold zero is hard to read: numbers stay in the regular weight. */
+  font-weight: 400;
+  line-height: 1.1;
 }
 
 .newBest {
   margin: 0;
-  color: var(--gold);
-  font-weight: 700;
+  padding: 0.1rem 0.5rem;
+  background: var(--marquee);
+  color: #000;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  text-transform: uppercase;
 }
 
+.card .prompt {
+  margin-top: 0.5rem;
+}
+
+/* Under the screen: the scores, then the sound switch. */
 .toolbar {
-  width: 100%;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  color: var(--muted);
+  gap: 0.75rem 1.5rem;
 }
 
 .stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 1.5rem;
+  gap: 0.5rem 2.25rem;
   margin: 0;
+  font-family: var(--font-display);
 }
 
 .stats div {
   display: flex;
-  gap: 0.5rem;
   align-items: baseline;
+  gap: 0.6rem;
 }
 
 .stats dt {
+  color: var(--muted);
   font-size: 0.8rem;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .stats dd {
   margin: 0;
-  color: var(--text);
-  font-weight: 700;
+  font-size: 1.35rem;
+  font-weight: 400;
+}
+
+.mute {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 4px solid var(--line);
+  background: none;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.mute:hover {
+  border-color: var(--fg);
+}
+
+.mute[aria-pressed="true"] {
+  color: var(--muted);
 }
 
 .status {
   margin: 0;
   min-height: 1.2em;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 
 .status[data-status="recorded"] {
@@ -146,25 +192,9 @@
   justify-content: center;
 }
 
-.mute {
-  min-width: 44px;
-  min-height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text);
-  font-size: 1.2rem;
-  cursor: pointer;
-}
-
-.mute:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
 @keyframes blink {
   50% {
-    opacity: 0.45;
+    opacity: 0;
   }
 }
 

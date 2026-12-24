@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { games as registry } from "@/games/registry";
-import { closingDay, featuredGame, isCurrent, releasedGames } from "@/games/schedule";
+import { closingDay, featuredGame, gameNumber, isCurrent, issueLabel, releasedGames } from "@/games/schedule";
 import type { GameMeta } from "@/games/types";
 import { format } from "@/i18n";
 
@@ -14,6 +14,12 @@ const game = (slug: string, releaseDate: string): GameMeta => ({
 const games = [game("a", "2027-01-04"), game("b", "2027-01-11"), game("c", "2027-01-18")];
 
 describe("schedule", () => {
+  it("numbers games in release order, whatever the list order", () => {
+    const shuffled = [games[2]!, games[0]!, games[1]!];
+    expect(shuffled.map((g) => gameNumber(shuffled, g))).toEqual([3, 1, 2]);
+    expect(issueLabel(shuffled, games[1]!)).toBe("02");
+  });
+
   it("features the latest released game", () => {
     expect(featuredGame(games, new Date("2027-01-12T10:00:00Z"))?.slug).toBe("b");
     expect(featuredGame(games, new Date("2027-01-18T00:00:00Z"))?.slug).toBe("c");

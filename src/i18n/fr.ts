@@ -4,17 +4,17 @@ import type { Messages } from "./en";
 export const fr: Messages = {
   site: {
     name: "code6 arcade",
-    tagline: "Un nouveau jeu d'arcade à un bouton chaque semaine.",
+    tagline: "Des jeux à un bouton. Un nouveau chaque lundi.",
     description:
-      "Un nouveau jeu d'arcade à un bouton chaque semaine. Jouez avec Espace, un clic ou une touche sur l'écran.",
+      "Des jeux d'arcade à un bouton, un nouveau chaque lundi. Jouez avec Espace, un clic ou une touche sur l'écran.",
     source: "Code source",
     privacy: "Confidentialité",
     language: "Langue",
   },
   home: {
-    title: "Un bouton. Un nouveau jeu chaque semaine.",
+    title: "Un bouton. Un nouveau jeu chaque lundi.",
     intro:
-      "Chaque lundi, un nouveau jeu d'arcade qui se joue avec un seul bouton : Espace, un clic ou une touche sur l'écran. Battez le record du monde avant l'arrivée du suivant.",
+      "Espace, un clic ou une touche sur l'écran : c'est toute la manette. Le classement de chaque jeu reste ouvert une semaine, puis il est figé ; tous les jeux restent jouables.",
     play: "Jouer à {title}",
     comingSoon: "Le prochain jeu arrive. Revenez bientôt.",
     allGames: "Tous les jeux",
@@ -33,7 +33,9 @@ export const fr: Messages = {
     unmute: "Activer le son",
     controls: "Un seul bouton : Espace, un clic ou une touche sur l'écran.",
     moreGames: "Autres jeux",
-    thisWeek: "En ce moment",
+    thisWeek: "Cette semaine",
+    number: "Jeu {number}",
+    closes: "Le classement ferme le {date}.",
     frozen: "Classement figé depuis le {date} : vous pouvez encore jouer, hors classement.",
     closed: "Classement figé : ce score n'est pas classé.",
     releasedOn: "Sorti le {date}",
@@ -49,7 +51,7 @@ export const fr: Messages = {
   },
   games: {
     flip: {
-      tagline: "La gravité n'est qu'une suggestion.",
+      tagline: "Un appui, et la gravité change de côté.",
       howTo:
         "Appuyez pour inverser la gravité et vous faufiler entre les blocs : un point par barre, deux pour une porte.",
     },
