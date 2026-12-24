@@ -10,9 +10,9 @@ game of the week, and every past game stays playable.
 
 ## Games
 
-| Released   | Game                                        | One button…                                                   |
-| ---------- | ------------------------------------------- | ------------------------------------------------------------- |
-| 2026-12-21 | [**Flip**](https://arcade.code6.cloud/flip) | flips gravity. Run on the floor or the ceiling, thread gates. |
+| Released   | Game                                        | One button…                                       |
+| ---------- | ------------------------------------------- | ------------------------------------------------- |
+| 2026-12-21 | [**Flip**](https://arcade.code6.cloud/flip) | flips gravity. One point per bar, two for a gate. |
 
 ## How it works
 
