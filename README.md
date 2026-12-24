@@ -3,8 +3,8 @@
 **A new one-button arcade game every week.** Play in your browser, on a computer or a phone, with
 a single button: <kbd>Space</kbd>, a click or a tap.
 
-▶ **Play at [arcade.code6.cloud](https://arcade.code6.cloud)** — the home page always opens the
-game of the week, and every past game stays playable.
+▶ **Play at [arcade.code6.cloud](https://arcade.code6.cloud)** — the home page takes you to
+the game of the week in one click, and every past game stays playable.
 
 [![Flip: a cyan square runs between pink blocks on a neon grid](docs/flip.png)](https://arcade.code6.cloud/flip)
 
@@ -35,7 +35,9 @@ browser                                server
 ```
 
 The leaderboard has no names and no accounts: for each game, the best score in the world and the
-number of games played. A game counts only once the server has replayed it.
+number of games played. A game counts only once the server has replayed it. Each leaderboard is
+open while its game is the current one (one week by default, `closesOn` in `meta.ts` to change
+it); after that the game stays playable but its leaderboard is frozen.
 
 Before accepting a game, the server checks that:
 
@@ -95,7 +97,7 @@ npm run build && npm run e2e   # end-to-end tests (Playwright, Chromium)
 | `TURNSTILE_SITE_KEY`   | none               | Public Turnstile key, sent to the browser at runtime.      |
 | `TURNSTILE_SECRET_KEY` | none               | Secret key. Missing in production: every score is refused. |
 | `CLIENT_IP_HEADER`     | `cf-connecting-ip` | Header with the client IP set by the reverse proxy.        |
-| `FEATURED_GAME`        | none               | Forces the game shown on `/` (a slug).                     |
+| `FEATURED_GAME`        | none               | Forces the current game (a slug): featured and ranked.     |
 | `PUBLIC_URL`           | site URL           | Base URL for metadata.                                     |
 
 Migrations live in [`src/server/migrations.ts`](src/server/migrations.ts) and run at start-up.

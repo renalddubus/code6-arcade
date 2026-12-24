@@ -106,20 +106,59 @@
   line-height: 1.6;
 }
 
-/* Shown on / while no game is released: fills the space between header and footer. */
-.comingSoon {
+/* Home screen: the concept in one sentence and a button to the game of the week. */
+.hero {
   flex: 1;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 2rem 0;
   text-align: center;
 }
 
-.comingSoon p {
+.heroTitle {
   margin: 0;
-  max-width: 22ch;
-  font-size: clamp(1.75rem, 6vw, 3.5rem);
-  line-height: 1.25;
+  max-width: 18ch;
+  font-size: clamp(1.9rem, 6vw, 3.5rem);
+  line-height: 1.15;
   letter-spacing: 0.04em;
   color: var(--accent);
   text-shadow: 0 0 24px var(--accent-glow);
+}
+
+.heroIntro {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.heroSoon {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--text);
+}
+
+.play {
+  display: inline-block;
+  padding: 0.85rem 2rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 0 24px var(--accent-glow);
+}
+
+.play:hover {
+  filter: brightness(1.1);
+}
+
+.play:focus-visible {
+  outline-offset: 4px;
 }

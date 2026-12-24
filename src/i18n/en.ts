@@ -8,7 +8,11 @@ export const en = {
     privacy: "Privacy",
   },
   home: {
-    comingSoon: "The first game is on its way. Come back on Monday.",
+    title: "One button. A new game every week.",
+    intro:
+      "Every Monday, a new arcade game you play with a single button: Space, a click or a tap. Beat the world best before the next one arrives.",
+    play: "Play {title}",
+    comingSoon: "The next game is on its way. Come back soon.",
     allGames: "All games",
   },
   game: {
@@ -41,7 +45,7 @@ export const en = {
   },
   notFound: {
     title: "Nothing here",
-    back: "Back to this week's game",
+    back: "Back to the home page",
   },
   privacy: {
     title: "Privacy",
