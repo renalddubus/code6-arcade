@@ -34,6 +34,10 @@ browser                                server
    │── seed + presses (+ Turnstile) ───▶│  replay → score → leaderboard
 ```
 
+The site speaks English, French, Spanish and German. Pages are rendered in the browser's
+language (`Accept-Language`); a language picked in the header is stored on the device only
+(`localStorage`), never in a cookie.
+
 The leaderboard has no names and no accounts: for each game, the best score in the world and the
 number of games played. A game counts only once the server has replayed it. Each leaderboard is
 open while its game is the current one (one week by default, `closesOn` in `meta.ts` to change
@@ -65,12 +69,13 @@ A game is a folder in [`src/games/`](src/games):
 
 | File        | Role                                                                 |
 | ----------- | -------------------------------------------------------------------- |
-| `meta.ts`   | Title, tagline, release date (a Monday).                             |
+| `meta.ts`   | Title, release date (a Monday), accent colour.                       |
 | `sim.ts`    | The rules: `init(seed)`, `step(state, pressed)`, `isOver`, `score`.  |
 | `render.ts` | Draws a state on a canvas. Any browser API is fine here.             |
 | `client.ts` | Bundles the simulation, the renderer and the sounds for the browser. |
 
-Register it in `src/games/registry.ts` and `src/games/client-registry.ts`. The engine provides the
+Register it in `src/games/registry.ts` and `src/games/client-registry.ts`, and give it a tagline and
+a how-to in every language (`games` in [`src/i18n/`](src/i18n)). The engine provides the
 fixed-step loop, input (keyboard, mouse, touch), pause when the tab is hidden, sound with a mute
 toggle, high-density canvas scaling, `prefers-reduced-motion`, and the personal best stored on the
 device. ESLint rejects non-deterministic calls in simulation files, and

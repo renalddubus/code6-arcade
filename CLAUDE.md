@@ -66,7 +66,11 @@ and `mcr.microsoft.com/playwright:v1.66.1-noble` for end-to-end tests.
   bot (`tests/helpers/bot.ts`) proving the game stays playable.
 - Adding a game: create `src/games/<slug>/`, add it to both registries with a Monday
   `releaseDate`. Rendering may use any browser API; only the simulation is restricted.
-- UI text lives in `src/i18n/en.ts` (English by default); do not hard-code strings in components.
+- UI text lives in `src/i18n/` (`en.ts` is the reference; `fr.ts`, `es.ts`, `de.ts` share its
+  shape, checked by `tests/i18n.test.ts`); do not hard-code strings in components. Game taglines and
+  how-tos are under `games.<slug>` in every catalog. The server renders in the `Accept-Language`
+  locale (`requestLocale()`); text is rendered by client components with `useI18n()`, so a language
+  picked on the device (localStorage, no cookie) applies without a reload.
 - Accessibility and comfort: Space, click and tap; pause when the tab is hidden; mute toggle;
   respect `prefers-reduced-motion` (no squash, trails or flashes).
 - Code, commits, PRs and docs in English. Branches `feat/…`, `fix/…`, `chore/…`; never commit on
