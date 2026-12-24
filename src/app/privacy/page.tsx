@@ -1,21 +1,17 @@
 import type { Metadata } from "next";
+import { PrivacyText } from "@/components/PageText";
 import { SiteFrame } from "@/components/SiteFrame";
 import { getMessages } from "@/i18n";
-import styles from "../page.module.css";
+import { requestLocale } from "@/i18n/server";
 
-const t = getMessages().privacy;
-
-export const metadata: Metadata = { title: t.title };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: getMessages(await requestLocale()).privacy.title };
+}
 
 export default function Privacy() {
   return (
     <SiteFrame>
-      <h1 className={styles.title}>{t.title}</h1>
-      <div className={styles.prose}>
-        {t.body.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
-      </div>
+      <PrivacyText />
     </SiteFrame>
   );
 }

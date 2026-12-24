@@ -162,3 +162,14 @@
 .play:focus-visible {
   outline-offset: 4px;
 }
+
+.language {
+  margin-left: auto;
+  padding: 0.3rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+}
