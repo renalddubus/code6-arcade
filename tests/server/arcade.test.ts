@@ -12,15 +12,18 @@ const IP = "203.0.113.7";
 
 let clock: number;
 let captchaOk: boolean;
+let ranked: boolean;
 let deps: ArcadeDeps;
 
 beforeEach(() => {
   clock = 1_800_000_000_000;
   captchaOk = true;
+  ranked = true;
   deps = {
     db: openDatabase(":memory:"),
     sims: { flip: flipSim as AnyGameSim, counter: counterGame as AnyGameSim },
     now: () => clock,
+    isRanked: () => ranked,
     verifyTurnstile: async (token) => captchaOk && token === "ok",
     sessionLimiter: new RateLimiter(LIMITS.sessionsPerWindow, LIMITS.rateWindowMs),
     runLimiter: new RateLimiter(LIMITS.runsPerWindow, LIMITS.rateWindowMs),
@@ -230,6 +233,20 @@ describe("runs", () => {
     createSession(deps, "flip", IP);
     expect(getStats(deps.db, "flip")).toEqual({ best: Math.max(...scores), gamesPlayed: 3 });
     expect(getStats(deps.db, "counter")).toEqual({ best: 0, gamesPlayed: 0 });
+  });
+
+  it("records nothing once the leaderboard is frozen", async () => {
+    const { session, played } = playHonestly();
+    waitFor(played.ticks);
+    ranked = false;
+    const result = await submitRun(deps, "flip", IP, {
+      token: session.token,
+      presses: played.presses,
+      turnstile: "ok",
+    });
+    expect(result).toMatchObject({ error: "leaderboard-closed", status: 410 });
+    expect(createSession(deps, "flip", IP)).toMatchObject({ error: "leaderboard-closed", status: 410 });
+    expect(getStats(deps.db, "flip")).toEqual({ best: 0, gamesPlayed: 0 });
   });
 
   it("limits submissions per IP", async () => {

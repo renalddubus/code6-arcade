@@ -1,4 +1,5 @@
-import { sims } from "@/games/registry";
+import { findGame, sims } from "@/games/registry";
+import { isCurrent } from "@/games/schedule";
 import type { ArcadeDeps } from "./arcade";
 import { LIMITS, readConfig } from "./config";
 import { getDb } from "./db";
@@ -25,6 +26,10 @@ export function arcade(): ArcadeDeps {
     db: getDb(),
     sims,
     now: () => Date.now(),
+    isRanked: (game, now) => {
+      const meta = findGame(game);
+      return meta !== undefined && isCurrent(meta, new Date(now), process.env.FEATURED_GAME);
+    },
     verifyTurnstile: turnstileVerifier(),
     sessionLimiter: new RateLimiter(LIMITS.sessionsPerWindow, LIMITS.rateWindowMs),
     runLimiter: new RateLimiter(LIMITS.runsPerWindow, LIMITS.rateWindowMs),
