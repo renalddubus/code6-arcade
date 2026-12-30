@@ -1,5 +1,6 @@
 import type { GameEvent, GameSim } from "../sim/types";
 import type { SoundName } from "./audio";
+import type { Bests, RecordTicks } from "./records";
 
 export type Phase = "loading" | "error" | "ready" | "playing" | "paused" | "over";
 
@@ -13,6 +14,12 @@ export interface RenderFrame {
   time: number;
   /** CSS font family of the page, for text drawn on the canvas. */
   fontFamily: string;
+  /** Bests known when the current game started (optional: games may ignore them). */
+  bests?: Bests;
+  /** Ticks at which the current game beat the personal and world bests. */
+  records?: RecordTicks;
+  /** Localised strings the game draws on its canvas (from `games.<slug>.labels`). */
+  labels?: Readonly<Record<string, string>>;
 }
 
 /** Draws a simulation state. Runs in the browser only, so it may use any API. */
@@ -27,7 +34,10 @@ export interface GameRenderer<S> {
 export interface ClientGame<S> {
   sim: GameSim<S>;
   renderer: GameRenderer<S>;
-  /** Sound played for each simulation event. */
+  /**
+   * Sound played for each simulation event, and for the runner's own events
+   * "record:personal" and "record:world" (a best beaten during the game).
+   */
   sounds?: Partial<Record<GameEvent, SoundName>>;
 }
 

@@ -3,6 +3,7 @@ import { SoundBoard } from "./audio";
 import { fitCanvas } from "./canvas";
 import { bindOneButton } from "./input";
 import { FixedStepLoop } from "./loop";
+import { recordCrossings, type Bests, type RecordTicks } from "./records";
 import type { ClientGame, GameResult, Phase } from "./types";
 
 /** Presses right after a game over are ignored, so a late flip does not restart at once. */
@@ -17,6 +18,10 @@ export interface RunnerOptions<S> {
   newSeed: () => Promise<number>;
   onPhase?: (phase: Phase) => void;
   onGameOver?: (result: GameResult) => void;
+  /** Bests to beat, read when each game starts; without it no record is detected. */
+  bests?: () => Bests;
+  /** Localised strings for the canvas. */
+  labels?: Readonly<Record<string, string>>;
 }
 
 /**
@@ -43,10 +48,14 @@ export class GameRunner<S> {
   private resumedAt = 0;
   private starting = false;
   private destroyed = false;
+  private bests: Bests = { personal: null, world: 0 };
+  private records: RecordTicks = { personal: null, world: null };
+  private labels: Readonly<Record<string, string>> | undefined;
 
   constructor(private readonly options: RunnerOptions<S>) {
     // Attract mode: show a game in its initial state behind the title.
     this.state = options.game.sim.init(1);
+    this.labels = options.labels;
     this.loop = new FixedStepLoop(this.onTick, this.onRender);
     this.unbind = bindOneButton(options.surface, this.press);
     this.motionQuery = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)") ?? null;
@@ -88,6 +97,12 @@ export class GameRunner<S> {
     }
   };
 
+  /** Updates the canvas strings, for example after a language change. */
+  setLabels(labels: Readonly<Record<string, string>> | undefined): void {
+    this.labels = labels;
+    if (!this.loop.isRunning) this.renderNow();
+  }
+
   setMuted(muted: boolean): void {
     this.sound.setMuted(muted);
     if (!muted) this.sound.unlock();
@@ -116,6 +131,8 @@ export class GameRunner<S> {
     this.starting = false;
     if (this.destroyed) return;
     this.state = this.options.game.sim.init(this.seed);
+    this.bests = this.options.bests?.() ?? { personal: null, world: 0 };
+    this.records = { personal: null, world: null };
     this.tick = 0;
     this.presses = [];
     this.pendingPress = false;
@@ -158,7 +175,9 @@ export class GameRunner<S> {
     const pressed = this.pendingPress;
     this.pendingPress = false;
     if (pressed) this.presses.push(this.tick);
+    const previousScore = sim.score(this.state);
     sim.step(this.state, pressed, this.emit);
+    this.detectRecords(previousScore, sim.score(this.state));
     this.tick++;
 
     if (sim.isOver(this.state) || this.tick >= sim.maxTicks) {
@@ -177,6 +196,21 @@ export class GameRunner<S> {
     }
     return true;
   };
+
+  /** Records are not sim events: only the runner knows the bests. Each fires once per game. */
+  private detectRecords(previousScore: number, score: number): void {
+    if (score === previousScore || !this.options.bests) return;
+    const crossed = recordCrossings(previousScore, score, this.bests);
+    if (crossed.world && this.records.world === null) {
+      this.records = { ...this.records, world: this.tick };
+      this.emit("record:world");
+    }
+    if (crossed.personal && this.records.personal === null) {
+      this.records = { ...this.records, personal: this.tick };
+      // The world record's fanfare covers a personal best beaten on the same tick.
+      if (this.records.world !== this.tick) this.emit("record:personal");
+    }
+  }
 
   private onRender = (now: number) => {
     const { canvas, game } = this.options;
@@ -197,6 +231,9 @@ export class GameRunner<S> {
       reducedMotion: this.motionQuery?.matches ?? false,
       time: now - this.createdAt,
       fontFamily: this.fontFamily,
+      bests: this.bests,
+      records: this.records,
+      labels: this.labels,
     });
     ctx.restore();
   };
