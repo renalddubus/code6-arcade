@@ -62,6 +62,10 @@ export function formatDay(day: string, locale: Locale): string {
 export interface GameText {
   tagline: string;
   howTo: string;
+  /** Label of the action button, for games with a controls bar. */
+  action?: string;
+  /** Short strings the game draws on its canvas, by name. */
+  labels?: Readonly<Record<string, string>>;
 }
 
 /** A game's translated tagline and how-to (empty if the catalog has none). */

@@ -48,6 +48,8 @@ export const fr: Messages = {
     unranked: "Hors ligne : cette partie n'est pas classée.",
     rejected: "Ce score n'a pas pu être enregistré ({reason}).",
     stats: "Record {best} · {played} parties",
+    action: "Appuyer",
+    replay: "Rejouer",
   },
   games: {
     flip: {

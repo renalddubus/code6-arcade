@@ -45,6 +45,8 @@ export const en = {
     unranked: "Offline: this game is not ranked.",
     rejected: "This score could not be recorded ({reason}).",
     stats: "{best} best · {played} games",
+    action: "Press",
+    replay: "Replay",
   },
   /** Per game, by slug: every registered game needs an entry in every language. */
   games: {
