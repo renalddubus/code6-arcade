@@ -2,6 +2,11 @@
  * Arcade cabinet style: black screen, a yellow marquee, the pixel face Silkscreen for
  * titles and numbers, JetBrains Mono for text. Flat colours, square corners, hard offset
  * shadows; no gradient or glow. Each game sets --accent (cyan for Flip).
+ *
+ * A game may bring its own page theme (GameMeta.theme): it overrides these variables on its
+ * page only. The variables below without a value in :root fall back to the cabinet in place:
+ * --marquee-ink (text on the marquee, #000), --tag and --tag-ink ("This week" tag),
+ * --cta, --cta-ink and --cta-shadow (the action button), --page-pattern (page background image).
  */
 :root {
   --bg: #000000;
