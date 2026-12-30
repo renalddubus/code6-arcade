@@ -211,6 +211,11 @@
   gap: 0.75rem;
 }
 
+/* Leave room under the screen for the controls bar, so the action button stays in view. */
+.shell[data-controls] .bezel {
+  width: min(100%, calc((100dvh - 27rem) * 16 / 9 + 3rem));
+}
+
 .action {
   min-width: 14rem;
   min-height: 64px;

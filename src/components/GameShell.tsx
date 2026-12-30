@@ -49,6 +49,7 @@ export function GameShell({
   const text = gameText(messages, slug);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
   const turnstileRef = useRef<HTMLDivElement>(null);
   const runnerRef = useRef<GameRunner<unknown> | null>(null);
   const [phase, setPhase] = useState<Phase>("loading");
@@ -184,6 +185,14 @@ export function GameShell({
     };
   }, [slug, turnstileSiteKey, ranked]);
 
+  // On a phone held sideways, the page heading fills the screen: bring the game and its
+  // controls into view, as they fit the screen height together.
+  useEffect(() => {
+    if (controls && globalThis.matchMedia?.("(orientation: landscape) and (max-height: 520px)").matches) {
+      shellRef.current?.scrollIntoView({ block: "start" });
+    }
+  }, [controls]);
+
   const toggleMute = () => {
     const next = !muted;
     setMuted(next);
@@ -227,7 +236,7 @@ export function GameShell({
   );
 
   return (
-    <div className={styles.shell} data-phase={phase} data-controls={controls ? "" : undefined}>
+    <div ref={shellRef} className={styles.shell} data-phase={phase} data-controls={controls ? "" : undefined}>
       <div className={styles.bezel}>
         <div
           ref={surfaceRef}
