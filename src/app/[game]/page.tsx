@@ -40,7 +40,7 @@ export default async function GamePage({ params }: { params: Params }) {
   const otherIssues = Object.fromEntries(others.map((other) => [other.slug, issueLabel(games, other)]));
 
   return (
-    <SiteFrame>
+    <SiteFrame theme={game.theme}>
       <GameHeader
         game={game}
         issue={issueLabel(games, game)}
@@ -55,6 +55,7 @@ export default async function GamePage({ params }: { params: Params }) {
           turnstileSiteKey={readConfig().turnstileSiteKey}
           initialStats={getStats(db, game.slug)}
           ranked={ranked}
+          controls={game.controls ?? false}
         />
       </div>
       <GameList heading="moreGames" games={others} issues={otherIssues} stats={otherStats} />

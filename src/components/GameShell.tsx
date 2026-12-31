@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { GameRunner, readStorage, writeStorage, type GameResult, type Phase } from "@/engine/runtime";
 import { clientGames } from "@/games/client-registry";
-import { format } from "@/i18n";
+import { format, gameText } from "@/i18n";
 import { useI18n } from "@/i18n/client";
 import { mergeStats, SessionPool, submitRun, type Session, type Stats } from "@/lib/arcade-client";
 import { TurnstileWidget } from "@/lib/turnstile";
@@ -32,12 +32,24 @@ export interface GameShellProps {
   initialStats: Stats;
   /** False once the leaderboard is frozen: games are played locally and not submitted. */
   ranked: boolean;
+  /** Shows the controls bar (action, replay, sound) outside the screen. */
+  controls?: boolean;
 }
 
-export function GameShell({ slug, title, turnstileSiteKey, initialStats, ranked }: GameShellProps) {
-  const t = useI18n().t.game;
+export function GameShell({
+  slug,
+  title,
+  turnstileSiteKey,
+  initialStats,
+  ranked,
+  controls = false,
+}: GameShellProps) {
+  const messages = useI18n().t;
+  const t = messages.game;
+  const text = gameText(messages, slug);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
   const turnstileRef = useRef<HTMLDivElement>(null);
   const runnerRef = useRef<GameRunner<unknown> | null>(null);
   const [phase, setPhase] = useState<Phase>("loading");
@@ -47,6 +59,20 @@ export function GameShell({ slug, title, turnstileSiteKey, initialStats, ranked 
   const [best, setBest] = useState<number | null>(null);
   const [newBest, setNewBest] = useState(false);
   const [muted, setMuted] = useState(false);
+  // Read by the runner when a game starts, to detect records during the game.
+  const bestRef = useRef<number | null>(null);
+  const worldRef = useRef(initialStats.best);
+  const labelsRef = useRef(text.labels);
+  useEffect(() => {
+    bestRef.current = best;
+  }, [best]);
+  useEffect(() => {
+    worldRef.current = stats.best;
+  }, [stats.best]);
+  useEffect(() => {
+    labelsRef.current = text.labels;
+    runnerRef.current?.setLabels(text.labels);
+  }, [text.labels]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -104,12 +130,17 @@ export function GameShell({ slug, title, turnstileSiteKey, initialStats, ranked 
       (game) => {
         if (cancelled) return;
         const stored = Number(readStorage(bestKey(slug)));
-        if (Number.isSafeInteger(stored) && stored > 0) setBest(stored);
+        if (Number.isSafeInteger(stored) && stored > 0) {
+          setBest(stored);
+          bestRef.current = stored;
+        }
 
         const runner = new GameRunner({
           canvas,
           surface,
           game,
+          bests: () => ({ personal: bestRef.current, world: worldRef.current }),
+          labels: labelsRef.current,
           newSeed: async () => {
             session = pool ? await pool.take() : null;
             return session?.seed ?? randomSeed();
@@ -154,14 +185,58 @@ export function GameShell({ slug, title, turnstileSiteKey, initialStats, ranked 
     };
   }, [slug, turnstileSiteKey, ranked]);
 
+  // On a phone held sideways, the page heading fills the screen: bring the game and its
+  // controls into view, as they fit the screen height together.
+  useEffect(() => {
+    if (controls && globalThis.matchMedia?.("(orientation: landscape) and (max-height: 520px)").matches) {
+      shellRef.current?.scrollIntoView({ block: "start" });
+    }
+  }, [controls]);
+
   const toggleMute = () => {
     const next = !muted;
     setMuted(next);
     runnerRef.current?.setMuted(next);
   };
 
+  // The action button fires on pointerdown, like a tap on the screen: no click delay.
+  const onActionPointer = (event: PointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    event.preventDefault();
+    runnerRef.current?.press();
+  };
+  // The page-wide Space handler ignores buttons: the action button presses once per key press
+  // itself, and has no click handler, so Space or Enter never counts twice.
+  const onActionKey = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== " " && event.key !== "Enter") return;
+    event.preventDefault();
+    if (!event.repeat) runnerRef.current?.press();
+  };
+
+  const statsList = (
+    <dl className={styles.stats}>
+      <div>
+        <dt>{t.worldBest}</dt>
+        <dd data-testid="world-best">{stats.best}</dd>
+      </div>
+      <div>
+        <dt>{t.gamesPlayed}</dt>
+        <dd data-testid="games-played">{stats.gamesPlayed}</dd>
+      </div>
+      <div>
+        <dt>{t.yourBest}</dt>
+        <dd data-testid="best-score">{best ?? "—"}</dd>
+      </div>
+    </dl>
+  );
+  const muteButton = (
+    <button type="button" className={styles.mute} onClick={toggleMute} aria-pressed={muted}>
+      {muted ? t.unmute : t.mute}
+    </button>
+  );
+
   return (
-    <div className={styles.shell} data-phase={phase}>
+    <div ref={shellRef} className={styles.shell} data-phase={phase} data-controls={controls ? "" : undefined}>
       <div className={styles.bezel}>
         <div
           ref={surfaceRef}
@@ -200,25 +275,41 @@ export function GameShell({ slug, title, turnstileSiteKey, initialStats, ranked 
           </div>
         </div>
       </div>
-      <div className={styles.toolbar}>
-        <dl className={styles.stats}>
-          <div>
-            <dt>{t.worldBest}</dt>
-            <dd data-testid="world-best">{stats.best}</dd>
+      {controls ? (
+        <div className={styles.controls}>
+          <div className={styles.buttons}>
+            <button
+              type="button"
+              className={styles.action}
+              onPointerDown={onActionPointer}
+              onKeyDown={onActionKey}
+              disabled={phase === "loading" || phase === "error"}
+              data-testid="action"
+            >
+              {text.action ?? t.action}
+            </button>
+            <div className={styles.secondary}>
+              {phase === "over" && (
+                <button
+                  type="button"
+                  className={styles.replay}
+                  onClick={() => runnerRef.current?.press()}
+                  data-testid="replay"
+                >
+                  {t.replay}
+                </button>
+              )}
+              {muteButton}
+            </div>
           </div>
-          <div>
-            <dt>{t.gamesPlayed}</dt>
-            <dd data-testid="games-played">{stats.gamesPlayed}</dd>
-          </div>
-          <div>
-            <dt>{t.yourBest}</dt>
-            <dd data-testid="best-score">{best ?? "—"}</dd>
-          </div>
-        </dl>
-        <button type="button" className={styles.mute} onClick={toggleMute} aria-pressed={muted}>
-          {muted ? t.unmute : t.mute}
-        </button>
-      </div>
+          {statsList}
+        </div>
+      ) : (
+        <div className={styles.toolbar}>
+          {statsList}
+          {muteButton}
+        </div>
+      )}
       <div ref={turnstileRef} className={styles.turnstile} />
     </div>
   );

@@ -48,6 +48,8 @@ export const de: Messages = {
     unranked: "Offline: Diese Runde wird nicht gewertet.",
     rejected: "Dieses Ergebnis konnte nicht gespeichert werden ({reason}).",
     stats: "Rekord {best} · {played} Runden",
+    action: "Drücken",
+    replay: "Nochmal",
   },
   games: {
     flip: {

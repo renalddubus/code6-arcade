@@ -48,6 +48,8 @@ export const es: Messages = {
     unranked: "Sin conexión: esta partida no cuenta para la clasificación.",
     rejected: "No se pudo registrar esta puntuación ({reason}).",
     stats: "Récord {best} · {played} partidas",
+    action: "Pulsar",
+    replay: "Otra vez",
   },
   games: {
     flip: {
